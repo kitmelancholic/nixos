@@ -1,4 +1,7 @@
-{ pkgs, ... }:
+# `nix develop .#mpi`: Open MPI with the Java bindings. A shell, not a home
+# package: the override is in no binary cache, so in the home every nixpkgs
+# update compiled it.
+{ pkgs }:
 
 let
   inherit (pkgs) jdk;
@@ -25,14 +28,12 @@ let
     '';
   });
 in
-{
-  home.packages = [
+pkgs.mkShell {
+  packages = [
     jdk
     openmpiJava
   ];
 
-  home.sessionVariables = {
-    JAVA_HOME = "${jdk.home}";
-    MPI_JAR = "${openmpiJava}/lib/mpi.jar";
-  };
+  JAVA_HOME = "${jdk.home}";
+  MPI_JAR = "${openmpiJava}/lib/mpi.jar";
 }

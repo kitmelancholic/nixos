@@ -21,7 +21,7 @@ in
     ./zed.nix
     ./claude-desktop.nix
     ./hermes.nix
-    ./openmpi.nix
+    ./java.nix
     ./pdf2md.nix
   ];
 

@@ -169,16 +169,19 @@
 
       formatter.${settings.system} = repoApps.scripts.fmt;
 
-      devShells.${settings.system}.default = pkgs.mkShell {
-        packages = with pkgs; [
-          deadnix
-          git
-          nil
-          nixd
-          nixfmt
-          python3
-          statix
-        ];
+      devShells.${settings.system} = {
+        default = pkgs.mkShell {
+          packages = with pkgs; [
+            deadnix
+            git
+            nil
+            nixd
+            nixfmt
+            python3
+            statix
+          ];
+        };
+        mpi = import ./lib/mpi-shell.nix { inherit pkgs; };
       };
 
       checks.${settings.system} = checks;

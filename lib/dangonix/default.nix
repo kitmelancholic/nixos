@@ -66,6 +66,8 @@ let
         "hyprland"
         "noctalia"
         "caelestia"
+        # Every upstream commit rebuilds its npm apps here.
+        "hermes-agent"
       ];
       foundry = {
         # One service until several instances arrive in campaign II.

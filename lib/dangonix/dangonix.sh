@@ -41,6 +41,7 @@ tx_edit='.'  # the jq filter step_state applies to state.json
 tx_edit_args=()
 tx_host=0 tx_home=0 tx_theme="" tx_overwrite=0
 tx_update='[]' # the inputs step_update updates
+tx_builds='[]' # the packages step_builds found no binary cache has
 snapshot_dir="" keep_snapshot=0
 host_before="" home_before="" built_host="" built_home=""
 host_activated=0 home_activated=0
@@ -616,6 +617,44 @@ step_update() {
   nix flake update --flake "$flake" "${inputs[@]}"
 }
 
+# step_builds: what the check will build here because no binary cache has it
+# (nix build --dry-run over every check). Packages among them ask Y/n on a
+# TTY; without a TTY or with --yes they are only listed.
+step_builds() {
+  local drvs out names packages answer="" targets=()
+  drvs=$(nix eval --no-write-lock-file --json "$flake#checks.$(cfg .system)" \
+    --apply 'builtins.mapAttrs (_: c: c.drvPath)') || return 1
+  mapfile -t targets < <(jq -r '.[] + "^*"' <<<"$drvs")
+  if ! out=$(nix build --dry-run --no-link "${targets[@]}" 2>&1); then
+    tail -n 40 <<<"$out"
+    return 1
+  fi
+  names=$(awk '/will be built:$/ { built = 1; next }
+    !/^  \/nix\/store\// { built = 0 }
+    built { sub(/^  \/nix\/store\/[a-z0-9]+-/, ""); sub(/\.drv$/, ""); print }' <<<"$out" | sort -u)
+  # A package has a version; sources, completions and the system's own
+  # generated files are not worth a question.
+  packages=$(grep -E -- '-[0-9].' <<<"$names" |
+    grep -Ev -- '\.(tgz|whl|zip|patch|diff|tar\.[a-z0-9]+)$|[-_]fish-completions$|-wrapped-|^nixos-system-' || true)
+  tx_builds=$(jq -Rcn '[inputs | select(. != "")]' <<<"$packages")
+  grep -E 'will be (built|fetched)' <<<"$out" || echo "nothing to build or fetch"
+  if [ -z "$packages" ]; then
+    echo "no package is built here"
+    return 0
+  fi
+  echo "packages no binary cache has, built here:"
+  # shellcheck disable=SC2001  # indent every line
+  sed 's/^/  /' <<<"$packages"
+  if ((yes)) || ! [ -t 0 ]; then return 0; fi
+  read -r -p "dangonix: build them here? [Y/n] " answer || true
+  case $answer in
+  n | N | no | NO)
+    step_error="cancelled before the check; leave an input out with: dangonix update -<input>"
+    return 1
+    ;;
+  esac
+}
+
 step_check() { "$0" --flake "$flake" check; }
 
 step_firmware_update() {
@@ -988,6 +1027,7 @@ cmd_update() {
   plan_snapshot
   plan_preflight
   plan update "nix flake update $(jq -r 'join(" ")' <<<"$update")"
+  plan builds "list the packages the check builds here, no binary cache having them (nix build --dry-run); on a TTY ask Y/n"
   plan check "dangonix check; on failure flake.lock goes back byte for byte"
   planned "$(jq -cn --argjson update "$update" --argjson held "$held" --argjson excluded "$excluded" '{update: $update, held: $held, excluded: $excluded}')"
   execute
@@ -997,8 +1037,10 @@ cmd_update() {
     ($old[0].nodes) as $o | ($new[0].nodes) as $n
     | [$n.root.inputs | keys[] | select($o[$o.root.inputs[.]].locked != $n[$n.root.inputs[.]].locked)]')
   finish "$(jq -cn --argjson update "$update" --argjson held "$held" --argjson excluded "$excluded" --argjson changed "$changed" \
-    '{update: $update, held: $held, excluded: $excluded, changed: $changed}')" \
+    --argjson builds "$tx_builds" \
+    '{update: $update, held: $held, excluded: $excluded, changed: $changed, builds: $builds}')" \
     '"updated: \(.changed | join(" ") | if . == "" then "nothing changed" else . end)",
+     (if .builds == [] then empty else "built here: \(.builds | join(" "))" end),
      (if .held == [] then empty else "held: \(.held | join(" "))" end),
      (if .excluded == [] then empty else "excluded: \(.excluded | join(" "))" end)'
 }

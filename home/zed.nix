@@ -53,7 +53,9 @@ in
 
   programs.zed-editor = {
     enable = true;
-    package = pkgsUnstable.zed-editor;
+    # Stable: nixpkgs-unstable often moves before Hydra has built Zed, and
+    # the update then compiles it here.
+    package = pkgs.zed-editor;
 
     extensions = [
       "nix"
