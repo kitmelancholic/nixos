@@ -59,7 +59,6 @@ let
     (bind "Open the browser" (mod "B") "hl.dsp.exec_cmd(browser)")
     (bind "Open Neovim in the terminal" (mod "N") ''hl.dsp.exec_cmd(terminal .. " -e nvim")'')
     (bind "Open btop in the terminal" (mod "Z") ''hl.dsp.exec_cmd(terminal .. " -e btop")'')
-    (bind "Open the browser" "CTRL + B" "hl.dsp.exec_cmd(browser)")
 
     (bind "Close the window" (mod "W") "hl.dsp.window.close()")
     (role "Open the session menu" (mod "Escape") roles.session)

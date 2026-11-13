@@ -50,11 +50,6 @@
     "key": "SUPER + Z"
   },
   {
-    "action": "hl.dsp.exec_cmd(browser)",
-    "flags": {},
-    "key": "CTRL + B"
-  },
-  {
     "action": "hl.dsp.window.close()",
     "flags": {},
     "key": "SUPER + W"
