@@ -39,6 +39,37 @@ let
     '';
   };
 
+  # Not in nixpkgs; upstream Electron AppImage. In-app updates won't apply
+  # (read-only store): bump version + hash here instead.
+  learnharness =
+    let
+      pname = "learnharness";
+      version = "0.6.1";
+      src = pkgs.fetchurl {
+        url = "https://github.com/amosblomqvist/learnharness/releases/download/v${version}/LearnHarness-${version}-x86_64.AppImage";
+        hash = "sha256-uKAz63QhZ3iT2W5JiLMBU/3+T8bw3EVveUcWG7oEG5g=";
+      };
+      contents = pkgs.appimageTools.extractType2 { inherit pname version src; };
+    in
+    pkgs.appimageTools.wrapType2 {
+      inherit pname version src;
+      extraInstallCommands = ''
+        desktop=$(find ${contents} -maxdepth 1 -name '*.desktop' | head -n1)
+        install -Dm644 "$desktop" $out/share/applications/learnharness.desktop
+        sed -i 's|^Exec=[^ ]*|Exec=learnharness|' $out/share/applications/learnharness.desktop
+        if [ -d ${contents}/usr/share/icons ]; then
+          cp -r ${contents}/usr/share/icons $out/share/
+        fi
+      '';
+      meta = {
+        description = "Agent harness for learning";
+        homepage = "https://github.com/amosblomqvist/learnharness";
+        license = pkgs.lib.licenses.agpl3Only;
+        platforms = [ "x86_64-linux" ];
+        mainProgram = "learnharness";
+      };
+    };
+
   kccWithKindlegen = pkgs.kcc.overrideAttrs (old: {
     makeWrapperArgs = old.makeWrapperArgs ++ [
       "--prefix PATH : ${pkgs.lib.makeBinPath [ kindlegen ]}"
@@ -78,6 +109,7 @@ in
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.zen-browser
       qbittorrent
       anki
+      learnharness # AI tutor (AppImage, see let-binding)
       telegram-desktop
       thunderbird # email client
       inputs.claude-desktop-extra.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-extra
