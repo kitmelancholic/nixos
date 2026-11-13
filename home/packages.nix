@@ -79,6 +79,7 @@ in
       qbittorrent
       anki
       telegram-desktop
+      thunderbird # email client
       inputs.claude-desktop-extra.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-extra
 
       # Development adjacent
