@@ -41,5 +41,5 @@ pdf2md book.pdf out/book.md
 ## Оновлення залежностей
 
 ```sh
-cd home/pdf2md && uv lock --upgrade && cd ../.. && just home-switch
+cd home/pdf2md && uv lock --upgrade && cd ../.. && dangonix switch --home
 ```

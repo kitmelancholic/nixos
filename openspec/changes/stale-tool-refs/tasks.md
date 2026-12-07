@@ -11,9 +11,10 @@
 
 ## 2. Правки
 
-- [ ] 2.1 `docs/pdf2md.md`: `just home-switch` → `dangonix switch --home` (D2). Перевірка: `scripts/lint-docs` → ok.
-- [ ] 2.2 `.codex/rules/dangonix.rules`: видалити правила зі списку proposal (D1). Перевірка: `grep -nE 'scripts/check|"just"|kit-profile|kit-theme|"foundry|\.#(home-)?switch|foundry-check' .codex/rules/dangonix.rules` порожній; `nix build .#checks.x86_64-linux.commands` зелений.
-- [ ] 2.3 Закомітити: `chore(stale-tool-refs): drop references to removed tools`.
+- [x] 2.1 `docs/pdf2md.md`: `just home-switch` → `dangonix switch --home` (D2). Перевірка: `scripts/lint-docs` → ok.
+- [x] 2.2 `.codex/rules/dangonix.rules`: видалити правила зі списку proposal (D1). Перевірка: `grep -nE 'scripts/check|"just"|kit-profile|kit-theme|"foundry|\.#(home-)?switch|foundry-check' .codex/rules/dangonix.rules` порожній; `nix build .#checks.x86_64-linux.commands` зелений.
+  - Видалено рівно 12 правил зі списку proposal. Шаблон `grep` заширокий: лишаються лише `"foundry"` як аргумент правил `dangonix foundry …` / `nix run . -- foundry …` — вони потрібні (check `commands`). Без них `grep` порожній.
+- [x] 2.3 Закомітити: `chore(stale-tool-refs): drop references to removed tools`.
 
 ## 3. Інтеграція
 
