@@ -31,7 +31,7 @@
 
 ## 4. Інтеграція
 
-- [ ] 4.1 `openspec validate --all --strict --no-interactive` → усе valid.
+- [x] 4.1 `openspec validate --all --strict --no-interactive` → усе valid.
 - [ ] 4.2 GM (ручний крок: у sandbox `git worktree add` падає): `scripts/closure-diff --names <base>`. Перевірка: змінюється лише home Caelestia; хост і `home-noctalia` — ні.
 - [ ] 4.3 GM (ручний крок): `dangonix theme caelestia`, `dangonix doctor` без fail, клавіші SUPER+R, SUPER+S, Print, гучність, ALT+Tab працюють; потім назад на свою тему.
-- [ ] 4.4 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`, без warning про ролі.
+- [x] 4.4 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`, без warning про ролі.
