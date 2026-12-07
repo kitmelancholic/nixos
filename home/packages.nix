@@ -120,6 +120,7 @@ in
       piWithNpm # pi-coding-agent from unstable (26.05 lags far behind); sets PI_SKIP_VERSION_CHECK=1, PI_TELEMETRY=0
       pkgsUnstable.claude-code # unstable: tracks upstream releases closely; wrapper sets DISABLE_AUTOUPDATER=1
       pkgsUnstable.codex # unstable, no self-update (check_for_update_on_startup = false)
+      pkgsUnstable.openspec # spec-driven changes (openspec/); unstable only, not in 26.05
       mcp-nixos # NixOS/Home Manager option and package lookup for both agents
       bubblewrap # Claude Code sandbox (.claude/settings.json `sandbox`)
       socat # Claude Code sandbox network proxy
