@@ -19,6 +19,10 @@ The core bind list SHALL bind role keys to the theme's role commands (for exampl
 - **WHEN** a theme sets `dangonix.hyprland.coreBinds = false`
 - **THEN** its binds are only the ones it declares, and the role-key part of the `bindings` check is skipped for it
 
+#### Scenario: Theme binds the key of an empty optional role
+- **WHEN** a theme with core binds leaves `dangonix.roles.windowSwitcher` empty and binds ALT+Tab itself (e.g. to `hl.dsp.window.cycle_next()`)
+- **THEN** ALT+Tab is bound once, to the theme's action, and the `bindings` and `binds-fixture` checks pass
+
 ### Requirement: The bind fixture is frozen
 For every registry theme, the resolved binds (key, action, flags, in order) SHALL equal `tests/binds/<id>.json`. Keys SHALL resolve with `mod` as `SUPER`, modifiers ordered SUPER, CTRL, ALT, SHIFT and joined by ` + `. The fixture SHALL change only with a declared behavior change, so no existing bind disappears or is rebound silently.
 
