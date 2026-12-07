@@ -9,7 +9,6 @@
 Огляд діапазону `c1r2..HEAD` (c1q22; `git show campaign-I-archive:docs/progress.md`).
 
 - Експериментальні теми з порожніми ролями не перевіряються на других провайдерів (перевірка 3, `providers`).
-- Перевірка 5 (`executables`) не робить `test -x` і приймає будь-який store path.
 - `scripts/check` і `just` досі згадані в `pdf2md.md`.
 - `fwupdmgr refresh` оновлює stamp і після збою.
 
