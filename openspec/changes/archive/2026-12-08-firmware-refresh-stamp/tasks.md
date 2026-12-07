@@ -20,5 +20,5 @@
 
 ## 3. Інтеграція
 
-- [ ] 3.1 `openspec validate --all --strict --no-interactive` → усе valid.
-- [ ] 3.2 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
+- [x] 3.1 `openspec validate --all --strict --no-interactive` → усе valid.
+- [x] 3.2 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
