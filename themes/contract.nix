@@ -1,9 +1,9 @@
 # The theme contract (docs/design.md §3, "Ролі"): the core calls roles, a
 # theme fills them. A required role without a value is an evaluation error
 # (`theme <id>: role <role> has no provider`); in an `experimental` theme it
-# is only a warning (warning mode, until Caelestia meets the contract;
-# docs/backlog.md). `keybindings`, `clipboard` and `search` are registered then;
-# `appearance` is `dangonix.look.appearance`, not an option of its own.
+# is only a warning (no theme is experimental now; only the GM marks one,
+# docs/backlog.md `theme-parity`). `keybindings`, `clipboard` and `search` are
+# registered then; `appearance` is `dangonix.look.appearance`, not an option of its own.
 {
   config,
   lib,

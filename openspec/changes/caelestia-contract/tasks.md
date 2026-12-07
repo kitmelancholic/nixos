@@ -25,8 +25,9 @@
 
 ## 3. Тексти
 
-- [ ] 3.1 AGENTS.md: рядок про experimental за D6; коментар у шапці `themes/contract.nix` без «until Caelestia meets the contract»; `docs/themes.md` — ролі Caelestia в `themes/caelestia/roles.nix`, `polkit` у спільному модулі. Перевірка: `git grep -n 'until Caelestia'` порожній; `scripts/lint-docs` → ok.
-- [ ] 3.2 Закомітити: `docs(caelestia-contract): Caelestia is a stable theme`.
+- [x] 3.1 AGENTS.md: рядок про experimental за D6; коментар у шапці `themes/contract.nix` без «until Caelestia meets the contract»; `docs/themes.md` — ролі Caelestia в `themes/caelestia/roles.nix`, `polkit` у спільному модулі. Перевірка: `git grep -n 'until Caelestia'` порожній; `scripts/lint-docs` → ok.
+  - `git grep` знаходить «until Caelestia» лише в цитатах документів OpenSpec (ця зміна й архів `retire-quest-system`) — це історія; у коді й docs порожньо.
+- [x] 3.2 Закомітити: `docs(caelestia-contract): Caelestia is a stable theme`.
 
 ## 4. Інтеграція
 

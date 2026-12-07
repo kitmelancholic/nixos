@@ -7,14 +7,17 @@
 ## Контракт
 
 - Тема заповнює ролі `dangonix.roles.*` (`themes/contract.nix`); ядро викликає ролі,
-  а не програми. У Noctalia ролі в `themes/noctalia/roles.nix`.
+  а не програми. Ролі тем у `themes/<id>/roles.nix`; `polkit` (`hyprpolkitagent`)
+  оголошує спільний `themes/common/hyprpolkitagent.nix`.
 - Обов'язкова роль без значення: помилка evaluation (`theme <id>: role <role> has no
-  provider`); в `experimental` темі лише warning.
+  provider`); в `experimental` темі лише warning (зараз жодної такої немає).
 - Exclusive-роль (`lock`, `idle`, `bar`, `notifications`, `polkit`, `wallpaper`) має
   рівно одного увімкненого провайдера: його user unit має `WantedBy`, і жодна
   відома програма-конкурент (`programs.waybar`, `services.dunst`, …) не увімкнена.
   Таблиця конкурентів у `themes/contract.nix`.
 - Кожен bind ядра має опис (`home/hyprland/binds.nix`), resolved ключі не повторюються.
+  Клавішу порожньої опційної ролі тема може зайняти власним біндом (Caelestia:
+  `ALT + Tab` → `hl.dsp.window.cycle_next()`).
 - Перше слово кожної role-команди є в `home-path/bin` теми або це абсолютний
   store path.
 - Тема задає `dangonix.look.appearance` ([вигляд](design.md#вигляд)).
