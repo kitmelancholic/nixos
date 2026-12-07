@@ -48,7 +48,6 @@
 
 ## Інфраструктура
 
-- Засів `openspec/specs/`, зміна `seed-cli-spec`: `dangonix-cli` (таблиця команд, `--dry`, JSON, коди виходу, дозволи агентів, режими `check`); після `seed-theme-specs`.
 - Засів `openspec/specs/`, зміна `seed-transaction-specs`: `dangonix-transactions` (lock, scope, відновлення, хост раніше за home, журнал, `theme`, `update`, preflight); після `seed-cli-spec`.
 - Зміна `theme-parity`: усі теми проходять ті самі ролі й перевірки, без головної; `experimental` прибрати або лишити лише міткою без послаблень (варіанти — у її proposal). Поглинає «Caelestia за контрактом» і перші два пункти «Знахідок судді c1q22».
 - Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
@@ -70,6 +69,7 @@
 - `state.json`: поля `fingerprint` з design у коді немає.
 - `foundry upgrade`: design — `<name> <zip>`, код — `[<name>] <zip>`.
 - `lib.themes` у design — інтерфейс «для dangonix і оракула»; оракула прибрала `retire-quest-system`.
+- `--dry` ігнорується на read-командах, тож `dangonix --dry check` запускає check; AGENTS.md каже «`--dry` plans any command» — вирішити: `--dry check` лише план, або виправити AGENTS.md.
 
 ## Перевірки для вимог «лише код»
 
