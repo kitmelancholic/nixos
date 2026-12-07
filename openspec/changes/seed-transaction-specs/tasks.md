@@ -43,4 +43,4 @@
 ## Workflow follow-up
 
 - Archive після рев'ю GM: дельта переходить в `openspec/specs/dangonix-transactions/`.
-- Засів завершено; далі за backlog — `theme-parity`.
+- Базові специфікації готові; далі за backlog — `theme-parity`.

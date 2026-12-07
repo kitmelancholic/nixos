@@ -58,7 +58,7 @@
 
 ## Розбіжності design ↔ код
 
-Знайдені під час засіву специфікацій (`seed-theme-specs`); специфікації описують код. Кожен пункт вирішується або в коді, або правкою `docs/design.md`.
+Знайдені під час написання базових специфікацій (`seed-theme-specs`); специфікації описують код. Кожен пункт вирішується або в коді, або правкою `docs/design.md`.
 
 - Manifest: design має `family`, `variant` і модуль `themes/<family>`; код (check `registry`) — рівно `name`, `description`, `module`, `status`.
 - `experimental`: design — ховає тему з `dangonix theme` без `--all` і не послаблює перевірок; код — `--all` немає, кожна відсутня роль experimental-теми лише warning (див. `theme-parity`).
@@ -77,7 +77,7 @@
 
 ## Перевірки для вимог «лише код»
 
-Вимоги засіву, яких жоден тест не ламає (карта — design.md змін `seed-*`); у дужках — можлива перевірка.
+Вимоги базових специфікацій, яких жоден тест не ламає (карта — design.md змін `seed-*`); у дужках — можлива перевірка.
 
 - `theme-contract` «A theme never changes the host» (check `host-theme-independent`: `drvPath` хоста однаковий при кожній темі реєстру в `state.json`).
 - `theme-contract` «A fixed appearance is written for apps» (check `look`: `dconf.settings` і `look.json` кожної теми за її `appearance`).

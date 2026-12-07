@@ -2,7 +2,7 @@
 
 ## Why
 
-Третя й остання зміна засіву `openspec/specs/` (archive
+Третя й остання зміна базових специфікацій `openspec/specs/` (archive
 `2026-12-07-seed-theme-specs`, design.md, D2). Транзакції — найризикованіша
 частина `dangonix`: вони активують хост і home, і їхні гарантії (lock,
 відновлення байт-у-байт, хост раніше за home, `theme` не чіпає хост) зараз
@@ -73,6 +73,6 @@
 
 - `openspec/changes/seed-transaction-specs/` (артефакти), після archive —
   `openspec/specs/dangonix-transactions/`.
-- `docs/backlog.md`: рядок засіву прибрано, рядки «лише код» звірено й
+- `docs/backlog.md`: рядок про цю зміну прибрано, рядки «лише код» звірено й
   доповнено.
 - Nix-код, скрипти, VM-тест, CI: без змін; closure не змінюється.
