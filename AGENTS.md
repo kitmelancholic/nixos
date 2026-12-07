@@ -38,12 +38,13 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
   the quest skill says; never retry or work around it.
 - Add to `docs/progress.md` with Edit, never Write.
 
-## Quests
+## OpenSpec
 
-- `/quest next|<id>|retry <id>` (Claude Code) or `$quest …` (Codex) runs
-  `.agents/skills/quest/SKILL.md`; state is only `docs/` and git. Model and
-  context limits per tier (`meta:` names it): `.agents/models.md`. What an
-  attempt did: `scripts/trace .campaign/<id>.<n>.json`.
+- Work goes through OpenSpec (`openspec/`, rules in `openspec/config.yaml`):
+  propose → apply → archive. Propose writes `openspec/changes/<name>/`
+  (proposal, design, tasks, spec deltas) for the user to review; apply
+  works through `tasks.md`; archive merges the deltas into `openspec/specs/`.
+- Ideas wait in `docs/backlog.md`; a proposal takes its line out.
 
 ## Git
 
@@ -68,4 +69,5 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
   in `lib/checks.nix`; `scripts/` quest tooling, git hooks, `opt`.
 - `state.json` holds the GM's choices; change it only when asked. The bind
   fixture `tests/binds/` changes only with a declared behavior change.
-- `docs/` vision, design, plan, journal; theme work: `docs/themes.md`; `.agents/` shared skills and models.
+- `docs/` vision, design, plan, journal, `backlog.md`; theme work: `docs/themes.md`; `.agents/` shared skills and models.
+- `openspec/` specs and changes (`config.yaml`).
