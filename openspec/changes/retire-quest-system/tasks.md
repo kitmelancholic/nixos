@@ -56,8 +56,8 @@
 
 ## 8. `.gitignore`
 
-- [ ] 8.1 Додати `/.worktrees/` (коментар: scratch copies, `docs/workflow.md`); над `/.campaign/` коментар «legacy: campaign I logs, kept until the GM moves them». Вміст `.campaign/` не чіпати. Перевірка: `git check-ignore .worktrees/x .campaign/lessons.md` друкує обидва.
-- [ ] 8.2 Коміт `chore(retire-quest-system): ignore .worktrees, mark .campaign legacy`. Перевірка: `dangonix check --fast` зелений.
+- [x] 8.1 Додати `/.worktrees/` (коментар: scratch copies, `docs/workflow.md`); над `/.campaign/` коментар «legacy: campaign I logs, kept until the GM moves them». Вміст `.campaign/` не чіпати. Перевірка: `git check-ignore .worktrees/x .campaign/lessons.md` друкує обидва.
+- [x] 8.2 Коміт `chore(retire-quest-system): ignore .worktrees, mark .campaign legacy`. Перевірка: `dangonix check --fast` зелений.
 
 ## 9. Фінальна перевірка
 
