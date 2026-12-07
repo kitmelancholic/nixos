@@ -24,6 +24,6 @@
 
 ## 4. Інтеграція
 
-- [ ] 4.1 `openspec validate --all --strict --no-interactive` → усе valid.
-- [ ] 4.2 drvPath на `<base>` і HEAD: хост `toplevel`, `kit-noctalia.activationPackage`, `kit-caelestia.activationPackage` — ті самі.
-- [ ] 4.3 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
+- [x] 4.1 `openspec validate --all --strict --no-interactive` → усе valid.
+- [x] 4.2 drvPath на `<base>` і HEAD: хост `toplevel`, `kit-noctalia.activationPackage`, `kit-caelestia.activationPackage` — ті самі.
+- [x] 4.3 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
