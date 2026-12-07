@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Conventional Commits gate (docs/tasks.md, "Commits").
+# Conventional Commits gate (AGENTS.md, "Git").
 #   lint-commits <rev-range>     check every non-merge commit in the range
 #   lint-commits --msg-file F    check one message (git commit-msg hook)
 # Commits that are ancestors of $LINT_COMMITS_SINCE (the last commit before the

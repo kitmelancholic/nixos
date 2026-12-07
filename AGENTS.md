@@ -24,19 +24,18 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
   plans any command.
 - `git add` new files before any check (flakes ignore untracked files);
   stage paths explicitly, never `git commit -a`.
-- State-changing tests run in a worktree under `.campaign/` (tasks.md rules).
-- Never print full build logs (`tail -n 40`); full check via `quest-verify`.
+- State-changing tests run in a scratch copy under `.worktrees/` (`docs/workflow.md`).
+- Never print full build logs (`tail -n 40`); full check: `dangonix check`.
 - `dangonix check --vm` runs the VM transaction tests (slow; run it when
   transaction code changes).
 - `nix build .#greeter-vm` tests the greeter; run it when SDDM, PAM or `thyx` change.
 - Unsure of a name: ask the `nixos` MCP server (mcp-nixos, 26.05); options
   of flake inputs (Noctalia, Caelestia, HM): `scripts/opt [--home [<id>]] <path>`.
-- Never start subagents. Compaction keeps the quest id, changed files, last `quest-verify`.
-- A sandbox error from `nix` itself (`Operation not permitted`, `Permission
-  denied` on a repo file) does not go away on retry: after the first one,
-  write `провалений кидок` with the error line and `запит: permission`, as
-  the quest skill says; never retry or work around it.
-- Add to `docs/progress.md` with Edit, never Write.
+- Never start subagents. Compaction keeps the change, task, changed files, last check.
+- Blocked: write `blocked: <kind> — <reason>` under the task in `tasks.md`,
+  leave it unchecked, commit nothing, stop (`docs/workflow.md`). A sandbox
+  error from `nix` (`Operation not permitted` on a repo file) is
+  `blocked: permission` at once; never retry or work around it.
 
 ## OpenSpec
 
@@ -49,7 +48,8 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
 ## Git
 
 - Commit and tag only on branch `redesign`; never push.
-- Subjects: Conventional Commits `<type>(<quest id>)[!]: …`; `!` needs a
+- Subjects: Conventional Commits `<type>(<change-name>)[!]: …` inside an
+  OpenSpec change, an ordinary scope outside one; `!` needs a
   `BREAKING CHANGE:` line. SemVer tags `vX.Y.Z` only from `scripts/next-version`.
 
 ## Permissions
@@ -57,7 +57,7 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
 - Same Bash rules in `.claude/settings.json` and `.codex/rules/dangonix.rules`;
   change both together. Denied: push, `reset --hard`, `clean`, history
   rewrites; ask (refused headless): sudo, rebuilds, real `dangonix` changes.
-  A refusal the quest needs lifted is a `запит: permission`.
+  A refusal a task needs lifted is `blocked: permission`.
 - Both run `git-guard` and the fail-closed `bash-guard` (no hook = no Bash),
   and `scripts/context-watch`: obey its context warnings.
 
@@ -66,8 +66,8 @@ Hyprland with switchable themes. Claude Code reads this file via `CLAUDE.md`.
 - `hosts/` the one NixOS host; `home/` Home Manager modules for every theme.
 - `themes/` theme registry (default `noctalia`) and shell themes.
 - `lib/` flake helpers, `lib/dangonix/` (command table `commands.nix`), checks
-  in `lib/checks.nix`; `scripts/` quest tooling, git hooks, `opt`.
+  in `lib/checks.nix`; `scripts/` repo tooling, git hooks, `opt`.
 - `state.json` holds the GM's choices; change it only when asked. The bind
   fixture `tests/binds/` changes only with a declared behavior change.
-- `docs/` vision, design, plan, journal, `backlog.md`; theme work: `docs/themes.md`; `.agents/` shared skills and models.
+- `docs/` vision, design, `workflow.md` (how agents work), `backlog.md`; theme work: `docs/themes.md`; `.agents/` shared skills.
 - `openspec/` specs and changes (`config.yaml`).
