@@ -8,7 +8,6 @@
 
 Огляд діапазону `c1r2..HEAD` (c1q22; `git show campaign-I-archive:docs/progress.md`).
 
-- Caelestia (`coreBinds = false`) проходить перевірки без описів біндів і role keys.
 - Експериментальні теми з порожніми ролями не перевіряються на других провайдерів (перевірка 3, `providers`).
 - Перевірка 5 (`executables`) не робить `test -x` і приймає будь-який store path.
 - `scripts/check` і `just` досі згадані в `pdf2md.md`.
@@ -28,7 +27,6 @@
 
 - Cheatsheet: SUPER+F1 показує всі клавіші; `dangonix keys`.
 - Zoom і масштаб: бінди на вільних клавішах.
-- Caelestia за контрактом: друга тема з тими самими біндами.
 - Clipboard: одна історія (текст і картинки), що переживає зміну теми; `dangonix clipboard`.
 - Пакети командою: `dangonix pkg search|install [stable|unstable]|remove|try|list` через `packages.json`.
 - Search на SUPER+R: застосунки, команди `dangonix`, калькулятор, файли.
@@ -53,7 +51,7 @@
 - Закрити порти: Steam Remote Play і LAN transfers (`hosts/nixos/workloads.nix`), Foundry 30000 (`hosts/nixos/foundryvtt.nix`) відкриті на кожній мережі; рішення 2026-10-17 — закрити (Foundry лише через Tailscale). Малий фікс, не чекає на «Вартового».
 - Прибрати мертвий `hosts/nixos/sddm/cancel-fingerprint-auth.patch`: greeter лише з паролем (PR #17), скасування fingerprint-входу більше не потрібне.
 - «Два greeter'и підряд» після входу: не діагностовано (`journalctl -u display-manager -b`); взяти, лише якщо досі буває.
-- Зміна `theme-parity`: усі теми проходять ті самі ролі й перевірки, без головної; `experimental` прибрати або лишити лише міткою без послаблень (варіанти — у її proposal). Поглинає «Caelestia за контрактом» і перші два пункти «Знахідок судді c1q22».
+- Зміна `theme-parity`: послаблення `experimental` (warning замість помилки для відсутньої ролі, пропуск перевірки 3 на других провайдерів) — лишити чи прибрати; брати, коли з'явиться нова experimental-тема (рішення GM 2026-12-08: статус лишається, Caelestia — stable). Поглинає другий пункт «Знахідок судді c1q22».
 - Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
 
 ## Розбіжності design ↔ код
