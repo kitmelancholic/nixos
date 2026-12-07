@@ -25,16 +25,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "top=$(git rev-parse --show-toplevel 2>/dev/null) && \"$top/scripts/quest-stop\" || exit 0"
-          }
-        ]
-      }
     ]
   }
 }

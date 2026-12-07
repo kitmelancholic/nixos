@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compare evaluated derivations, not built outputs. Only --build builds.
-# Wrapper names omitted by --names (docs/tasks.md): home-manager-files,
+# Wrapper names omitted by --names (docs/workflow.md): home-manager-files,
 # home-manager-path, home-manager-generation, etc, system-path, system-units,
 # nixos-system-*.
 # Usage: closure-diff [--assert-same] [--added <id>…] [--removed <id>…]
@@ -22,7 +22,7 @@ while (($#)); do
     shift
     count=0
     # The final positional argument is always the revision. This also accepts
-    # the quest-verify form: --removed id1 id2 HEAD.
+    # the form --removed id1 id2 HEAD.
     while (($# > 1)) && [[ $1 != --* ]]; do
       if [[ $flag == --added ]]; then added+=("$1"); else removed+=("$1"); fi
       count=$((count + 1))

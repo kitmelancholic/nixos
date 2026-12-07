@@ -18,32 +18,11 @@ let
     '';
   };
 
-  # scripts/campaign-tui runs this: Python with Textual over the checkout's
-  # scripts/campaign_tui.py, so editing the file needs no rebuild.
-  campaignTuiScript = pkgs.writeShellApplication {
-    name = "repo-campaign-tui";
-    runtimeInputs = [
-      (pkgs.python3.withPackages (p: [
-        p.textual
-        p.pyfiglet
-      ]))
-      pkgs.git
-      pkgs.jq
-      pkgs.less
-    ];
-    text = ''
-      top=$(git rev-parse --show-toplevel)
-      export CAMPAIGN_TUI_ROOT=$top
-      exec python3 "$top/scripts/campaign_tui.py" "$@"
-    '';
-  };
-
 in
 
 {
   inherit staticCheckCommand;
   scripts = {
-    campaignTui = campaignTuiScript;
     fmt = fmtScript;
   };
 }

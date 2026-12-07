@@ -188,7 +188,6 @@
 
       packages.${settings.system} = {
         dangonix = dangonix.package;
-        campaign-tui = repoApps.scripts.campaignTui;
         # Not in checks: boots two VMs (`nix build .#greeter-vm`).
         greeter-vm = import ./tests/greeter-vm { inherit pkgs; };
         # Not in checks: boots a VM and builds a host and a home in it

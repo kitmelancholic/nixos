@@ -410,35 +410,6 @@ in
         ${staticCheckCommand}
         touch $out
       '';
-  # scripts/trace on recorded Claude Code and Codex logs gives the expected lines.
-  trace = pkgs.runCommand "trace-check" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    for f in claude codex; do
-      jq -rs --arg mode trace -f ${src}/scripts/trace.jq ${src}/tests/trace/$f.jsonl > $f.out
-      diff -u ${src}/tests/trace/$f.expected $f.out
-    done
-    touch $out
-  '';
-  # scripts/campaign_tui.py renders headless with the trace fixtures.
-  campaign-tui =
-    pkgs.runCommand "campaign-tui-check"
-      {
-        nativeBuildInputs = [
-          (pkgs.python3.withPackages (p: [
-            p.textual
-            p.pyfiglet
-          ]))
-          pkgs.jq
-        ];
-      }
-      ''
-        mkdir -p repo/.campaign repo/scripts home
-        cp -r --no-preserve=mode ${src}/docs ${src}/.agents repo/
-        cp ${src}/scripts/trace.jq repo/scripts/
-        cp ${src}/tests/trace/claude.jsonl repo/.campaign/c1s5.1.json
-        cp ${src}/tests/trace/codex.jsonl repo/.campaign/c1s5.2.json
-        HOME=$PWD/home CAMPAIGN_TUI_ROOT=$PWD/repo python3 ${src}/scripts/campaign_tui.py --selftest
-        touch $out
-      '';
   # noctalia-runtime-keys changes only the named keys, on fixtures in the sandbox.
   noctalia-runtime-keys =
     let
