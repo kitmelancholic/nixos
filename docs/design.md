@@ -124,7 +124,7 @@ dangonix.look = {
 2. **Roles** - всі обов'язкові ролі задані (evaluation-time, ловить `dangonix check --fast`).
 3. **Providers** - для кожної exclusive ролі рівно один увімкнений провайдер. Другого шукають у таблиці відомих HM options (`services.dunst`, `programs.waybar`, `services.cliphist`, ...) і в деклараціях самої теми.
 4. **Bindings** - frozen fixture (кожен запис на місці і незмінний), ключі ролей присутні, у кожного bind'а є опис, немає дублікатів resolved ключів.
-5. **Executables** - перше слово кожної role-команди є в `home-path/bin` теми або це абсолютний store path.
+5. **Executables** - перше слово кожної role-команди - виконуваний файл у `home-path/bin` теми або абсолютний store path до виконуваного файлу, від якого команда залежить через string context (`${pkg}/bin/…`; літерал `/nix/store/…` не проходить).
 6. **Builds** - host toplevel, activation package кожної теми, `Hyprland --verify-config`.
 7. **Command table** - кожна підкоманда в таблиці, у кожної є `effect`/`agent`/kind, не-`read` мають `--dry`, `agent = allow` тільки в `read` (і `check`), а `dangonix`-правила в `.claude/settings.json` і `.codex/rules/dangonix.rules` - рівно allow на `dangonix --dry …` і `dangonix check …`.
 

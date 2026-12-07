@@ -19,8 +19,8 @@
 
 ## 3. Тексти
 
-- [ ] 3.1 `docs/design.md` (перевірка 5) і `docs/themes.md`: виконуваний файл у `home-path/bin` або store path із залежністю (`${pkg}/bin/…`). Перевірка: `scripts/lint-docs` → ok.
-- [ ] 3.2 Закомітити: `docs(executables-strict): describe the strict executables check`.
+- [x] 3.1 `docs/design.md` (перевірка 5) і `docs/themes.md`: виконуваний файл у `home-path/bin` або store path із залежністю (`${pkg}/bin/…`). Перевірка: `scripts/lint-docs` → ok.
+- [x] 3.2 Закомітити: `docs(executables-strict): describe the strict executables check`.
 
 ## 4. Інтеграція
 

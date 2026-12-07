@@ -18,8 +18,8 @@
 - Кожен bind ядра має опис (`home/hyprland/binds.nix`), resolved ключі не повторюються.
   Клавішу порожньої опційної ролі тема може зайняти власним біндом (Caelestia:
   `ALT + Tab` → `hl.dsp.window.cycle_next()`).
-- Перше слово кожної role-команди є в `home-path/bin` теми або це абсолютний
-  store path.
+- Перше слово кожної role-команди - виконуваний файл у `home-path/bin` теми або
+  store path через `${pkg}/bin/…` (літерал `/nix/store/…` не проходить).
 - Тема задає `dangonix.look.appearance` ([вигляд](design.md#вигляд)).
 
 Перевірки 3, 4 і 5 (`providers`, `bindings`, `executables` у `lib/checks.nix`) йдуть
