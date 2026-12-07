@@ -62,8 +62,8 @@
 ## 9. Фінальна перевірка
 
 - [x] 9.1 `git grep -nE 'quest|campaign|\.campaign|кидок|хід майстра|meta:' -- ':!openspec/' ':!.agents/skills/openspec*'` — лише `.gitignore` (legacy), вказівники на `campaign-I-archive`, `request`-збіги і `scripts/hooks/**` (якщо GM не зробив пункт follow-up); кожен інший — виправити або пояснити в підсумку.
-- [ ] 9.2 `scripts/closure-diff --names HEAD` і `scripts/closure-diff --names "$base"` (з 1.4): очікувано лише `~dangonix`-листки (design, Risks); вивід — у підсумок apply разом з файлами поза планом і причиною.
-  - blocked: permission — scripts/closure-diff: fatal: could not create directory of '.git/worktrees/old2': Read-only file system
+- [x] 9.2 `scripts/closure-diff --names HEAD` і `scripts/closure-diff --names "$base"` (з 1.4): очікувано лише `~dangonix`-листки (design, Risks); вивід — у підсумок apply разом з файлами поза планом і причиною.
+  - GM поза sandbox: `--names HEAD` — порожньо; `--names eaf2761` — `~dangonix`.
 - [x] 9.3 `openspec validate --all --strict --no-interactive` → valid.
 - [x] 9.4 `dangonix check` (повний; транзакційний код не змінюється, тож без `--vm`) — `| tail -n 40`, зелений.
 
