@@ -231,8 +231,13 @@ let
     ${lib.concatMapStrings (id: ''
       for word in ${lib.escapeShellArgs (roleCommands id)}; do
         case $word in
-        /nix/store/*) ;;
-        *) [ -e ${profileHomes.${id}.config.home.path}/bin/$word ] || {
+        # A store path is here only through string context (`''${pkg}/bin/x`).
+        /nix/store/*) [ -f "$word" ] && [ -x "$word" ] || {
+             echo "theme ${id}: role command $word is not an executable store path" >&2
+             failed=1
+           } ;;
+        *) bin=${profileHomes.${id}.config.home.path}/bin/$word
+           [ -f "$bin" ] && [ -x "$bin" ] || {
              echo "theme ${id}: role command $word is not in home-path/bin" >&2
              failed=1
            } ;;

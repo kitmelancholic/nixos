@@ -12,9 +12,10 @@
 
 ## 2. Код
 
-- [ ] 2.1 `lib/checks.nix`, `executables`: `-x` для `home-path/bin/<word>`; для `/nix/store/*` — `[ -x "$word" ]` з повідомленням `theme <id>: role command <word> is not an executable store path` (D1, D2). Перевірка: `nix build .#checks.x86_64-linux.executables` зелений.
-- [ ] 2.2 Негативні проби тимчасовою правкою `themes/caelestia/roles.nix` (повернути після кожної, `git diff` порожній): `launcher = "${pkgs.hello}/bin/hello"` → зелений; `"${pkgs.hello}/share/info/hello.info"` → червоний з новим повідомленням; `"/nix/store/0000000000000000000000000000000-x/bin/x"` → червоний; `"no-such-program"` → червоний зі старим повідомленням. Перевірка: висновок під таском.
-- [ ] 2.3 Закомітити: `fix(executables-strict): role commands must be executable`.
+- [x] 2.1 `lib/checks.nix`, `executables`: `-x` для `home-path/bin/<word>`; для `/nix/store/*` — `[ -x "$word" ]` з повідомленням `theme <id>: role command <word> is not an executable store path` (D1, D2). Перевірка: `nix build .#checks.x86_64-linux.executables` зелений.
+- [x] 2.2 Негативні проби тимчасовою правкою `themes/caelestia/roles.nix` (повернути після кожної, `git diff` порожній): `launcher = "${pkgs.hello}/bin/hello"` → зелений; `"${pkgs.hello}/share/info/hello.info"` → червоний з новим повідомленням; `"/nix/store/0000000000000000000000000000000-x/bin/x"` → червоний; `"no-such-program"` → червоний зі старим повідомленням. Перевірка: висновок під таском.
+  - `${pkgs.hello}/bin/hello` → зелений; `hello.info` → `role command /nix/store/…-hello-2.12.3/share/info/hello.info is not an executable store path`; літерал `/nix/store/000…-x/bin/x` → те саме повідомлення; `no-such-program` → `role command no-such-program is not in home-path/bin`. `roles.nix` відновлено, `git diff` порожній.
+- [x] 2.3 Закомітити: `fix(executables-strict): role commands must be executable`.
 
 ## 3. Тексти
 
