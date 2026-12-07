@@ -37,15 +37,14 @@
 
 ### D2. Helper `luaString` у `lua-helpers.nix`
 `luaString = lib.generators.toLua { };` поруч з `lua`/`mkBind`, щоб check і
-`binds.nix` брали одне й те саме. `exec` у `binds.nix` лишається там само
-(з обробкою `null`), але будує `"hl.dsp.exec_cmd(${luaString command})"`.
+`binds.nix` брали одне й те саме. Поруч і `execCmd = command: "hl.dsp.exec_cmd(${luaString command})"` (уточнено в apply: інакше check не ловив би поломку самої дії). `exec` у `binds.nix` лишає обробку `null` і викликає `execCmd`.
 
 ### D3. Check `lua-escaping` — round-trip у Lua 5.4
-`lib/checks.nix` бере `luaString` з `lua-helpers.nix`, для списку складних
+`lib/checks.nix` бере `execCmd` з `lua-helpers.nix`, для списку складних
 команд пише Lua-файл: заглушка `hl = { dsp = { exec_cmd = function(c) … end } }`,
-кожна дія викликається, результат порівнюється з очікуваним рядком (теж
-через `luaString`, але очікуване значення записане ще й як окремий файл,
-який Lua читає `io.open` — так перевірка не довіряє самому екрануванню).
+кожна дія викликається, результат порівнюється з очікуваним рядком з окремого
+файлу (`pkgs.writeText`), який Lua читає `io.open` — так перевірка не довіряє
+самому екрануванню.
 Простіший і точніший за `luac -p`: ловить не лише синтаксис, а й зміну
 вмісту.
 

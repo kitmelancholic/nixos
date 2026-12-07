@@ -5,7 +5,12 @@
 
 let
   helpers = import ./lua-helpers.nix { inherit lib; };
-  inherit (helpers) lua mkBind mkBindWithFlags;
+  inherit (helpers)
+    lua
+    execCmd
+    mkBind
+    mkBindWithFlags
+    ;
   inherit (lib) mkOption types;
 
   cfg = config.dangonix.hyprland;
@@ -27,8 +32,8 @@ let
       };
     };
 
-  # A role is a shell command or null; the action runs it.
-  exec = command: if command == null then null else ''hl.dsp.exec_cmd("${command}")'';
+  # A role is a shell command or null; the action runs it, passed verbatim.
+  exec = command: if command == null then null else execCmd command;
   role =
     description: key: command:
     bind description key (exec command);

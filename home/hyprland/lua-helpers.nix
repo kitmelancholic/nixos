@@ -7,6 +7,13 @@ in
 rec {
   inherit lua;
 
+  # A Lua string literal that evaluates to exactly `s` (quotes, backslashes,
+  # newlines escaped); a plain string keeps its "..." text.
+  luaString = lib.generators.toLua { };
+
+  # The action that runs a shell command (a role command in home/hyprland/binds.nix).
+  execCmd = command: "hl.dsp.exec_cmd(${luaString command})";
+
   mkEnv =
     name: value:
     mkArgs [

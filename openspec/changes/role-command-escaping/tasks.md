@@ -12,9 +12,10 @@
 
 ## 2. Код
 
-- [ ] 2.1 `home/hyprland/lua-helpers.nix`: `luaString = lib.generators.toLua { };` (D2). `home/hyprland/binds.nix`: `exec` будує `hl.dsp.exec_cmd(${luaString command})`, `null` лишається `null`. Перевірка: `nix build .#checks.x86_64-linux.binds-fixture` зелений без правки `tests/binds/`.
-- [ ] 2.2 `lib/checks.nix`: check `lua-escaping` (D3) — команди `notify-send "a \"b\"" 'c\d'`, `sh -c 'echo $HOME ]] [=['`, рядок з `\n`; Lua 5.4 із заглушкою `hl.dsp.exec_cmd` порівнює отримане з очікуваним з окремого файлу; додати в `checks`. Перевірка: `nix build .#checks.x86_64-linux.lua-escaping` зелений; з тимчасово поверненим старим `exec` (`"${command}"`) — червоний (повернути назад).
-- [ ] 2.3 Закомітити: `fix(role-command-escaping): role commands reach Hyprland verbatim`.
+- [x] 2.1 `home/hyprland/lua-helpers.nix`: `luaString = lib.generators.toLua { };` (D2). `home/hyprland/binds.nix`: `exec` будує `hl.dsp.exec_cmd(${luaString command})`, `null` лишається `null`. Перевірка: `nix build .#checks.x86_64-linux.binds-fixture` зелений без правки `tests/binds/`.
+- [x] 2.2 `lib/checks.nix`: check `lua-escaping` (D3) — команди `notify-send "a \"b\"" 'c\d'`, `sh -c 'echo $HOME ]] [=['`, рядок з `\n`; Lua 5.4 із заглушкою `hl.dsp.exec_cmd` порівнює отримане з очікуваним з окремого файлу; додати в `checks`. Перевірка: `nix build .#checks.x86_64-linux.lua-escaping` зелений; з тимчасово поверненим старим `exec` (`"${command}"`) — червоний (повернути назад).
+  - Зелений; зі старим `execCmd` (`"${command}"`) червоний: `lua: …:14: ')' expected near 'a'`. Дію будує спільний `execCmd` у `lua-helpers.nix` (D2).
+- [x] 2.3 Закомітити: `fix(role-command-escaping): role commands reach Hyprland verbatim`.
 
 ## 3. Інтеграція
 

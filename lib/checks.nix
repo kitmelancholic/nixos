@@ -372,6 +372,44 @@ let
     ) "commands: ${lib.concatStringsSep "; " commandProblems}";
     pkgs.runCommand "commands-check" { } "touch $out";
 
+  # Role commands reach Hyprland verbatim: each command goes through the core
+  # binds' execCmd, and Lua 5.4 with exec_cmd stubbed must hand back exactly
+  # the bytes of the command, read from a file outside the escaping.
+  luaEscaping =
+    let
+      inherit (import ../home/hyprland/lua-helpers.nix { inherit lib; }) execCmd;
+      commands = [
+        "noctalia msg panel-toggle launcher"
+        ''notify-send "a \"b\"" 'c\d' ''
+        "sh -c 'echo $HOME ]] [=[ ]=]'"
+        "printf 'one\ntwo\ttab'"
+      ];
+      cases = lib.imap1 (index: command: {
+        inherit index;
+        action = execCmd command;
+        expected = pkgs.writeText "lua-escaping-${toString index}" command;
+      }) commands;
+      script = pkgs.writeText "lua-escaping.lua" ''
+        local got
+        hl = { dsp = { exec_cmd = function(command) got = command end } }
+        local function expected(path)
+          local file = assert(io.open(path, "rb"))
+          local text = file:read("a")
+          file:close()
+          return text
+        end
+        ${lib.concatMapStringsSep "\n" (case: ''
+          got = nil
+          ${case.action}
+          assert(got == expected("${case.expected}"), "case ${toString case.index}: got " .. tostring(got))
+        '') cases}
+      '';
+    in
+    pkgs.runCommand "lua-escaping-check" { nativeBuildInputs = [ pkgs.lua5_4 ]; } ''
+      lua ${script}
+      touch $out
+    '';
+
   hyprlandCheck =
     id:
     let
@@ -476,6 +514,7 @@ in
     commands
     ;
   binds-fixture = bindsFixture;
+  lua-escaping = luaEscaping;
   host = host.config.system.build.toplevel;
 }
 // lib.mergeAttrsList (
