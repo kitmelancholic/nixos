@@ -15,8 +15,8 @@
 
 ## 2. Gate без квестів
 
-- [ ] 2.1 Переписати `scripts/lint-docs`: лише відносні посилання у `README.md AGENTS.md docs/*.md .agents/skills/*/SKILL.md` і `openspec/**/*.md` без `openspec/changes/archive/`; без OpenSpec-валідації; шапка-коментар без квестів. Перевірка: `scripts/lint-docs` → `lint-docs: ok`; бите посилання в копії репо в `$TMPDIR` дає `broken link`.
-- [ ] 2.2 Коміт `build(retire-quest-system): lint-docs checks links, not quest headings`. Перевірка: `dangonix check --fast` зелений.
+- [x] 2.1 Переписати `scripts/lint-docs`: лише відносні посилання у `README.md AGENTS.md docs/*.md .agents/skills/*/SKILL.md` і `openspec/**/*.md` без `openspec/changes/archive/`; без OpenSpec-валідації; шапка-коментар без квестів. Перевірка: `scripts/lint-docs` → `lint-docs: ok`; бите посилання в копії репо в `$TMPDIR` дає `broken link`.
+- [x] 2.2 Коміт `build(retire-quest-system): lint-docs checks links, not quest headings`. Перевірка: `dangonix check --fast` зелений.
 
 ## 3. CI
 
