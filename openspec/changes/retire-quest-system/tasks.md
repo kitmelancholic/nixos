@@ -51,8 +51,8 @@
 
 ## 7. Тексти «campaign II» у коді
 
-- [ ] 7.1 `themes/contract.nix` (коментар у шапці і warning «tolerated until campaign II»), `lib/settings.nix`, `lib/dangonix/dangonix.sh` (рядки 20, 269, 1284), `lib/dangonix/default.nix:73`, `lib/dangonix/commands.nix:7` → тексти design D9. Перевірка: `git grep -niE 'campaign' -- lib themes` порожній; `dangonix check --fast` показує warning Caelestia з новим текстом.
-- [ ] 7.2 Коміт `refactor(retire-quest-system): neutral wording instead of campaign II`. Перевірка: `dangonix check --fast` зелений.
+- [x] 7.1 `themes/contract.nix` (коментар у шапці і warning «tolerated until campaign II»), `lib/settings.nix`, `lib/dangonix/dangonix.sh` (рядки 20, 269, 1284), `lib/dangonix/default.nix:73`, `lib/dangonix/commands.nix:7` → тексти design D9. Перевірка: `git grep -niE 'campaign' -- lib themes` порожній; `dangonix check --fast` показує warning Caelestia з новим текстом.
+- [x] 7.2 Коміт `refactor(retire-quest-system): neutral wording instead of campaign II`. Перевірка: `dangonix check --fast` зелений.
 
 ## 8. `.gitignore`
 

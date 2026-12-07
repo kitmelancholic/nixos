@@ -17,7 +17,7 @@ orig_args=("$@")
 json=0
 dry=0
 yes=0
-# shellcheck disable=SC2034  # parsed now, checked from campaign II (design, 8)
+# shellcheck disable=SC2034  # parsed now, checked later (design, 8)
 metered_ok=0
 flake=""
 bare=0
@@ -266,7 +266,7 @@ current_generation() {
 # foundry_instances: the instances of state.json with their service state and
 # what the running host deployed: the version from the package in ExecStart,
 # the port from the options.json the pre-start script installs. One service
-# serves the one instance until campaign II.
+# serves the one instance (several: docs/backlog.md).
 foundry_instances() {
   local service active deployed pre_start options port=""
   service=$(cfg .foundry.service)
@@ -1281,7 +1281,7 @@ cmd_foundry_add() {
   local existing
   existing=$(jq -r '.foundry.instances | keys | join(" ")' "$state_file")
   [ -z "$existing" ] ||
-    fail 4 "state.json already has Foundry instance $existing; several instances arrive in campaign II"
+    fail 4 "state.json already has Foundry instance $existing; several instances are not supported yet (docs/backlog.md)"
   zip_info "${args[1]}"
   tx_edit='.foundry.instances[$name] = {version: $version, port: $port}'
   tx_edit_args=(--arg name "${args[0]}" --arg version "$zip_version" --argjson port "$port")

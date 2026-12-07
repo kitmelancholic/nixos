@@ -4,7 +4,7 @@
 #   name       the command words; args  the rest of the usage line
 #   effect     read | runtime | state | host
 #   agent      allow (read only) | ask
-#   wraps      raw commands the row stands for; only data until campaign II,
+#   wraps      raw commands the row stands for; only data for now (docs/backlog.md),
 #              then agents get a deny for each (design §11 "Агенти")
 #   flags      command flags, for completions
 #   complete   what the positional arguments complete to: themes, instances,

@@ -70,7 +70,7 @@ let
         "hermes-agent"
       ];
       foundry = {
-        # One service until several instances arrive in campaign II.
+        # One service; several instances are in docs/backlog.md.
         inherit (settings.foundry) service;
         versions = foundryVersions;
       };

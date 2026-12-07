@@ -11,7 +11,8 @@ let
   instance = instances.${builtins.head names};
 in
 assert
-  builtins.length names <= 1 || throw "state.json: several Foundry instances arrive in campaign II";
+  builtins.length names <= 1
+  || throw "state.json: several Foundry instances are not supported yet (docs/backlog.md)";
 {
   inherit system username;
   hostname = "nixos";
