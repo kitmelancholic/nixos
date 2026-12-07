@@ -30,12 +30,12 @@
 - Zoom і масштаб: бінди на вільних клавішах.
 - Caelestia за контрактом: друга тема з тими самими біндами.
 - Clipboard: одна історія (текст і картинки), що переживає зміну теми; `dangonix clipboard`.
-- Пакети командою: `dangonix pkg search|install` через `packages.json`.
+- Пакети командою: `dangonix pkg search|install [stable|unstable]|remove|try|list` через `packages.json`.
 - Search на SUPER+R: застосунки, команди `dangonix`, калькулятор, файли.
 - Ощадливий режим енергії: на батареї сам, на мережі вручну.
-- Ощадливий режим трафіку: на хотспоті iPhone не качає зайвого.
+- Ощадливий режим трафіку: на хотспоті iPhone не качає зайвого; `--metered-ok` на кожній команді, що качає, і exit 4 «лімітне з'єднання» (зараз прапорець розбирається, але ні на що не впливає).
 - Foundry-інстанси: кілька версій поруч; `dangonix foundry status`.
-- Відбиток пальця: `sudo`, polkit, lock screen; `dangonix fingerprint …`.
+- Відбиток пальця: `sudo`, polkit, lock screen; `dangonix fingerprint …`; клас «проста мутація» (lock, `--dry`, журнал, без y/N і відновлення) для `fingerprint add`, `net metered`, `backup now`.
 - Вартовий: `dangonix security`, політика безпеки в `dangonix check`, firewall, Docker rootless, sandbox агентів.
 - 1Password і SSH з Windows: ключі й токен `gh` в 1Password; `ssh kit@nixos` через Tailscale.
 - Foundry для гравців: `dangonix foundry share` через Tailscale Funnel.
@@ -45,9 +45,14 @@
 - Дрібниці: git identity в конфігу, Proton-GE, без Discord (Vesktop лишається), оптимізація store.
 - Відкат і прибирання: `dangonix rollback`, `dangonix clean` без шкоди Foundry.
 - Фінальні доки: README = мануал.
+- Вивід CLI, зміна `cli-output-style`: `lib/dangonix/ui.sh` (кольори за ролями, іконки, плашка `DRY`, помилки з `help:`), прогрес збірки через `nix-output-monitor`, diff через `nvd`; вигляд затверджено 2026-10-20 (design §5 «Вивід»). Був кроком 5 c1q13 і частиною c1q14, не зроблений.
+- Сирі команди лише через `dangonix`: deny для агентів генерується з поля `wraps` таблиці команд (managed settings, design §11 «Агенти»); fish-функції `nixos-rebuild` і `home-manager` підказують `dangonix switch`.
 
 ## Інфраструктура
 
+- Закрити порти: Steam Remote Play і LAN transfers (`hosts/nixos/workloads.nix`), Foundry 30000 (`hosts/nixos/foundryvtt.nix`) відкриті на кожній мережі; рішення 2026-10-17 — закрити (Foundry лише через Tailscale). Малий фікс, не чекає на «Вартового».
+- Прибрати мертвий `hosts/nixos/sddm/cancel-fingerprint-auth.patch`: greeter лише з паролем (PR #17), скасування fingerprint-входу більше не потрібне.
+- «Два greeter'и підряд» після входу: не діагностовано (`journalctl -u display-manager -b`); взяти, лише якщо досі буває.
 - Засів `openspec/specs/`, зміна `seed-transaction-specs`: `dangonix-transactions` (lock, scope, відновлення, хост раніше за home, журнал, `theme`, `update`, preflight); після `seed-cli-spec`.
 - Зміна `theme-parity`: усі теми проходять ті самі ролі й перевірки, без головної; `experimental` прибрати або лишити лише міткою без послаблень (варіанти — у її proposal). Поглинає «Caelestia за контрактом» і перші два пункти «Знахідок судді c1q22».
 - Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
@@ -87,3 +92,18 @@
 - `dangonix-transactions` «update checks and never switches» (VM subtest: `update` з падінням check повертає `flake.lock`).
 - `dangonix-transactions` preflight без ZIP → `failedStep: "preflight"`, чужий користувач → exit 4 (VM subtests).
 - `dangonix-transactions` збій відновлення → exit 3 і `manual` (VM subtest: відновлення, що навмисно падає).
+
+## Відкладено
+
+З design §14; не беремо, доки не з'явиться причина.
+
+- `dangonix.textSize` (одна опція для shell, GTK і терміналу), до першої власної Quickshell-теми.
+- `dangonix display`: zoom і scale з CLI (поки лише бінди).
+- OCR, color picker, запис екрану.
+- Agent hotkey, tmux layouts, worktree helpers, timed passwordless sudo.
+- Calculator/emoji hotkeys, LocalSend, Wi-Fi QR, web apps, reminders, screensaver.
+- Генератор теми зі скріншота й інтерв'ю (vision, «Довгострокова ідея»).
+
+## Потім
+
+- Збереження даних і шифрування (колишня кампанія III), продумати окремо; порядок важливий: restic на зовнішній HDD → перевірене відновлення → перевстановлення з LUKS (disko) → Plymouth → Secure Boot (lanzaboote) → TPM2+PIN → друга копія в хмарі.
