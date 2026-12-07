@@ -19,6 +19,6 @@
 
 ## 3. Інтеграція
 
-- [ ] 3.1 `openspec validate --all --strict --no-interactive` → усе valid.
-- [ ] 3.2 drvPath на `<base>` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): хост `toplevel`, `kit-noctalia.activationPackage`, `kit-caelestia.activationPackage` — ті самі.
-- [ ] 3.3 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
+- [x] 3.1 `openspec validate --all --strict --no-interactive` → усе valid.
+- [x] 3.2 drvPath на `<base>` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): хост `toplevel`, `kit-noctalia.activationPackage`, `kit-caelestia.activationPackage` — ті самі.
+- [x] 3.3 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
