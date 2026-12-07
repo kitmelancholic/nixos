@@ -20,9 +20,9 @@
 
 ## 3. CI
 
-- [ ] 3.1 У `.github/workflows/ci.yml` замінити job `oracle` на `commits` (той самий розрахунок `BEFORE`/`AFTER`, далі `scripts/lint-commits "$BEFORE..$AFTER"`); шапковий коментар без `docs/remake.md`. Перевірка: `scripts/lint-commits "$(git merge-base origin/main HEAD)..HEAD"` → `lint-commits: ok`.
-- [ ] 3.2 Додати job `openspec` (design D5): checkout, `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`, `OPENSPEC_TELEMETRY=0`, без Nix і без `needs`. Перевірка: локально `openspec validate --all --strict --no-interactive` → усе valid; `grep -cE 'quest|oracle' .github/workflows/ci.yml` = 0; YAML читається (`nix run nixpkgs#yq-go -- '.jobs | keys' .github/workflows/ci.yml` → `build`, `check`, `commits`, `openspec`).
-- [ ] 3.3 Коміт `ci(retire-quest-system): lint commits and validate OpenSpec instead of the quest oracle`. Перевірка: `dangonix check --fast` зелений.
+- [x] 3.1 У `.github/workflows/ci.yml` замінити job `oracle` на `commits` (той самий розрахунок `BEFORE`/`AFTER`, далі `scripts/lint-commits "$BEFORE..$AFTER"`); шапковий коментар без `docs/remake.md`. Перевірка: `scripts/lint-commits "$(git merge-base origin/main HEAD)..HEAD"` → `lint-commits: ok`.
+- [x] 3.2 Додати job `openspec` (design D5): checkout, `npx --yes @fission-ai/openspec@2.2.0 validate --all --strict --no-interactive`, `OPENSPEC_TELEMETRY=0`, без Nix і без `needs`. Перевірка: локально `openspec validate --all --strict --no-interactive` → усе valid; `grep -wE "quest|oracle|remake"` порожній; YAML читається (`nix run nixpkgs#yq-go -- '.jobs | keys' .github/workflows/ci.yml` → `build`, `check`, `commits`, `openspec`).
+- [x] 3.3 Коміт `ci(retire-quest-system): lint commits and validate OpenSpec instead of the quest oracle`. Перевірка: `dangonix check --fast` зелений.
 
 ## 4. AGENTS.md і правила роботи
 
