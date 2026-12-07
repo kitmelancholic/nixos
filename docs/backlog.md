@@ -48,5 +48,41 @@
 
 ## Інфраструктура
 
-- Засів `openspec/specs/`: теми й контракт, бінди, `dangonix` CLI, транзакції (окрема зміна після `retire-quest-system`).
+- Засів `openspec/specs/`, зміна `seed-cli-spec`: `dangonix-cli` (таблиця команд, `--dry`, JSON, коди виходу, дозволи агентів, режими `check`); після `seed-theme-specs`.
+- Засів `openspec/specs/`, зміна `seed-transaction-specs`: `dangonix-transactions` (lock, scope, відновлення, хост раніше за home, журнал, `theme`, `update`, preflight); після `seed-cli-spec`.
+- Зміна `theme-parity`: усі теми проходять ті самі ролі й перевірки, без головної; `experimental` прибрати або лишити лише міткою без послаблень (варіанти — у її proposal). Поглинає «Caelestia за контрактом» і перші два пункти «Знахідок судді c1q22».
 - Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
+
+## Розбіжності design ↔ код
+
+Знайдені під час засіву специфікацій (`seed-theme-specs`); специфікації описують код. Кожен пункт вирішується або в коді, або правкою `docs/design.md`.
+
+- Manifest: design має `family`, `variant` і модуль `themes/<family>`; код (check `registry`) — рівно `name`, `description`, `module`, `status`.
+- `experimental`: design — ховає тему з `dangonix theme` без `--all` і не послаблює перевірок; код — `--all` немає, кожна відсутня роль experimental-теми лише warning (див. `theme-parity`).
+- Ролі `batteryWarning`, `keybindings`, `clipboard`, `search` з design немає в `themes/contract.nix`; `screenshot.window` (SUPER+Print) є опцією без бінда ядра.
+- Check 3 (`providers`): design рахує `services.cliphist` конкурентом, у таблиці конкурентів коду ролі clipboard немає.
+- Check 4 / бінди: cheatsheet `keys.json`, `dangonix keys`, SUPER+F1 з design не існують.
+- Check 7 / дозволи агентів: design — лише два allow, «усе інше без правила»; check `commands` вимагає ask/prompt-правило на кожну команду з `agent = ask`.
+- `dangonix check`: design — завжди лінт доків і комітів; код — доки й shellcheck (коміти лінтує CI); режиму `--docs` у design немає.
+- Вивід CLI: design — `lib/dangonix/ui.sh`, кольори за ролями, українська, плашка `DRY`; код — англійський текст без кольорів, `ui.sh` немає.
+- Команди з design, яких немає в коді: `rollback`, `clean`, `security`, `keys`, `clipboard`, `pkg *`, `power`, `net *`, `fingerprint *`, `backup *`, `foundry share`, `foundry add --copy-from`; немає класу «проста мутація» (більшість — «Цілі колишньої кампанії II»).
+- `--metered-ok` розбирається, але ні на що не впливає; exit 4 «лімітне з'єднання» не реалізовано.
+- `state.json`: поля `fingerprint` з design у коді немає.
+- `foundry upgrade`: design — `<name> <zip>`, код — `[<name>] <zip>`.
+- `lib.themes` у design — інтерфейс «для dangonix і оракула»; оракула прибрала `retire-quest-system`.
+
+## Перевірки для вимог «лише код»
+
+Вимоги засіву, яких жоден тест не ламає (карта — design.md змін `seed-*`); у дужках — можлива перевірка.
+
+- `theme-contract` «A theme never changes the host» (check `host-theme-independent`: `drvPath` хоста однаковий при кожній темі реєстру в `state.json`).
+- `theme-contract` «A fixed appearance is written for apps» (check `look`: `dconf.settings` і `look.json` кожної теми за її `appearance`).
+- `dangonix-cli` «Global flags precede the command» і коди виходу 2, 3 (check `cli-usage`: виклики з fixture-конфігом без VM).
+- `dangonix-cli` «Every mutating command plans under --dry», частина «без змін» (check `cli-dry`: `--dry` на кожному рядку таблиці не змінює файлів і профілів).
+- `dangonix-cli` «check has four modes» (негативний тест у scratch-копії: бите посилання, помилка shellcheck → exit 1 з `check: <step> failed`).
+- `dangonix-transactions` незмінений хост → `activate-host` `skipped` (VM subtest).
+- `dangonix-transactions` «A build failure activates nothing» (VM subtest: варіант фікстури, що не збирається).
+- `dangonix-transactions` «Theme switch touches only home» (VM: `world()["system"]` той самий після `theme`).
+- `dangonix-transactions` «update checks and never switches» (VM subtest: `update` з падінням check повертає `flake.lock`).
+- `dangonix-transactions` preflight без ZIP → `failedStep: "preflight"`, чужий користувач → exit 4 (VM subtests).
+- `dangonix-transactions` збій відновлення → exit 3 і `manual` (VM subtest: відновлення, що навмисно падає).
