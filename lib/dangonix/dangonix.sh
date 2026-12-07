@@ -1314,7 +1314,7 @@ cmd_foundry_remove() {
 # cmd_firmware [--refresh]: devices and updates; the metadata is refreshed
 # only when its stamp is older than 24 h (nothing runs in the background).
 cmd_firmware() {
-  local refresh=0 refreshed=false stamp devices updates
+  local refresh=0 refreshed=false refresh_failed=false status stamp devices updates
   for arg; do
     case $arg in
     --refresh) refresh=1 ;;
@@ -1323,17 +1323,25 @@ cmd_firmware() {
   done
   stamp=$state_dir/dangonix/firmware-refresh
   if ((refresh)) || [ -z "$(find "$stamp" -mmin -1440 2>/dev/null)" ]; then
-    # fwupdmgr exits 2 when the metadata is already current.
-    fwupdmgr refresh --force >&2 || [ "$?" -eq 2 ] || warn "fwupdmgr refresh failed"
-    mkdir -p "${stamp%/*}" && touch "$stamp"
-    refreshed=true
+    # fwupdmgr exits 2 when the metadata is already current; after a failure
+    # the stamp stays, so the next run tries again.
+    status=0
+    fwupdmgr refresh --force >&2 || status=$?
+    if [ "$status" -eq 0 ] || [ "$status" -eq 2 ]; then
+      mkdir -p "${stamp%/*}" && touch "$stamp"
+      refreshed=true
+    else
+      warn "fwupdmgr refresh failed"
+      refresh_failed=true
+    fi
   fi
   devices=$(fwupdmgr get-devices --json 2>/dev/null || echo '{}')
   # fwupdmgr exits 2 when there is nothing to update.
   updates=$(fwupdmgr get-updates --json 2>/dev/null || echo '{}')
-  finish "$(jq -cn --argjson refreshed "$refreshed" --argjson devices "$devices" --argjson updates "$updates" \
-    '{refreshed: $refreshed, devices: ($devices.Devices // []), updates: ($updates.Devices // [])}')" '
-    "metadata \(if .refreshed then "refreshed" else "fresh (under 24 h)" end)",
+  finish "$(jq -cn --argjson refreshed "$refreshed" --argjson refreshFailed "$refresh_failed" \
+    --argjson devices "$devices" --argjson updates "$updates" \
+    '{refreshed: $refreshed, refreshFailed: $refreshFailed, devices: ($devices.Devices // []), updates: ($updates.Devices // [])}')" '
+    "metadata \(if .refreshed then "refreshed" elif .refreshFailed then "refresh failed (retried next run)" else "fresh (under 24 h)" end)",
     "devices:",
     (.devices[] | "  \(.Name // "?")  \(.Version // "?")"),
     (if .updates == [] then "no updates" else

@@ -12,9 +12,11 @@
 
 ## 2. Код
 
-- [ ] 2.1 `cmd_firmware`: stamp і `refreshed=true` лише після exit 0 або 2; інакше warning, `refreshFailed=true`; `data.refreshFailed`; текст `metadata refresh failed (retried next run)` (D1, D2). Перевірка: `shellcheck lib/dangonix/dangonix.sh` чистий.
-- [ ] 2.2 Проба зі заглушкою `fwupdmgr` у `PATH` (`$TMPDIR`, `XDG_STATE_HOME=$TMPDIR/state`, `bash lib/dangonix/dangonix.sh --json firmware`): exit 1 → stamp не створено, `refreshFailed` true, warning є; exit 2 → stamp є, `refreshed` true; stamp свіжий → refresh не викликано. Перевірка: висновок під таском.
-- [ ] 2.3 Закомітити: `fix(firmware-refresh-stamp): a failed refresh keeps the stamp`.
+- [x] 2.1 `cmd_firmware`: stamp і `refreshed=true` лише після exit 0 або 2; інакше warning, `refreshFailed=true`; `data.refreshFailed`; текст `metadata refresh failed (retried next run)` (D1, D2). Перевірка: `shellcheck lib/dangonix/dangonix.sh` чистий.
+  - `shellcheck` не в PATH; перевірено через `dangonix check --fast` (розділ `shellcheck`).
+- [x] 2.2 Проба зі заглушкою `fwupdmgr` у `PATH` (`$TMPDIR`, `XDG_STATE_HOME=$TMPDIR/state`, `bash lib/dangonix/dangonix.sh --json firmware`): exit 1 → stamp не створено, `refreshFailed` true, warning є; exit 2 → stamp є, `refreshed` true; stamp свіжий → refresh не викликано. Перевірка: висновок під таском.
+  - Зібраний `.#dangonix` із заглушкою першою в PATH: exit 1 → `{"refreshed":false,"refreshFailed":true}`, warning `fwupdmgr refresh failed`, stamp немає, exit 0; exit 2 → `refreshed` true, stamp є; свіжий stamp → 0 викликів refresh; текст після збою — `metadata refresh failed (retried next run)`. Сирий `dangonix.sh --json` поза пакетом не працює (немає `DANGONIX_CONFIG`) — не стосується зміни.
+- [x] 2.3 Закомітити: `fix(firmware-refresh-stamp): a failed refresh keeps the stamp`.
 
 ## 3. Інтеграція
 
