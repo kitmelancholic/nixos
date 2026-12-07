@@ -53,7 +53,6 @@
 - Закрити порти: Steam Remote Play і LAN transfers (`hosts/nixos/workloads.nix`), Foundry 30000 (`hosts/nixos/foundryvtt.nix`) відкриті на кожній мережі; рішення 2026-10-17 — закрити (Foundry лише через Tailscale). Малий фікс, не чекає на «Вартового».
 - Прибрати мертвий `hosts/nixos/sddm/cancel-fingerprint-auth.patch`: greeter лише з паролем (PR #17), скасування fingerprint-входу більше не потрібне.
 - «Два greeter'и підряд» після входу: не діагностовано (`journalctl -u display-manager -b`); взяти, лише якщо досі буває.
-- Засів `openspec/specs/`, зміна `seed-transaction-specs`: `dangonix-transactions` (lock, scope, відновлення, хост раніше за home, журнал, `theme`, `update`, preflight); після `seed-cli-spec`.
 - Зміна `theme-parity`: усі теми проходять ті самі ролі й перевірки, без головної; `experimental` прибрати або лишити лише міткою без послаблень (варіанти — у її proposal). Поглинає «Caelestia за контрактом» і перші два пункти «Знахідок судді c1q22».
 - Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
 

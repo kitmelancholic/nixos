@@ -1,0 +1,39 @@
+# Tasks
+
+Код не змінюється: таски лише звіряють специфікацію з кодом і перевірками
+(design.md, «Карта перевірок»). Якщо вимога не збігається з кодом, правиться
+дельта-специфікація, не код. Кожен коміт — `<type>(seed-transaction-specs): …`
+на `redesign`, файли стейджаться явно, `git commit` окремою простою командою,
+перед комітом `dangonix check --fast | tail -n 40`. Блокування — рядок
+`blocked: <kind> — …` під таском (`docs/workflow.md`).
+
+## 1. Підготовка
+
+- [x] 1.1 Записати `base=$(git rev-parse HEAD)` до першого коміту зміни (для closure-diff у 3.4). Перевірка: значення наведене в підсумку apply: `80c6122`.
+- [x] 1.2 Прибрати з `docs/backlog.md` («Інфраструктура») рядок «Засів `openspec/specs/`, зміна `seed-transaction-specs`…» і закомітити разом з `openspec/changes/seed-transaction-specs/` як `docs(seed-transaction-specs): propose the transaction spec`. Перевірка: `git grep -c 'seed-transaction-specs' docs/backlog.md` → 0; `openspec validate seed-transaction-specs --strict --no-interactive` → valid; `scripts/lint-docs` → ok; `dangonix check --fast` зелений.
+
+## 2. Звірка `dangonix-transactions`
+
+- [ ] 2.1 Lock і користувач: `execute` викликають лише рядки з effect `state`/`host` (`git grep -n 'execute$' lib/dangonix/dangonix.sh` проти effect у `commands.nix`); `cmd_foundry_runtime` не викликає `execute`; шлях lock'а й тексти `another dangonix run holds`, `runs as` (`tx_begin`). Перевірка: `git grep -nF` кожного тексту; список команд з `execute` = рядки `state`/`host`.
+- [ ] 2.2 Scope: `enter_scope` до `confirm` і `tx_begin`, unit `dangonix-<pid>`, `trap '' HUP`, `last.log`, текст `no systemd user manager: the transaction runs in the caller's cgroup`. Перевірка: читання коду, `git grep -nF` тексту.
+- [ ] 2.3 Відновлення: `step_snapshot` (файли, `host_before`, `home_before`, `tx_open`), `fail` → `recover` (файли, хост, home), `on_exit`, `recovered` null до snapshot. Перевірка: читання коду; сценарії збігаються з asserts VM subtests 2, 3.
+- [ ] 2.4 Exit 3: гілки `recover`, що дописують `manual`; тексти `recovery failed, finish by hand:` і `there was no home generation to go back to: fix the error, then dangonix switch --home`; `keep_snapshot`. Перевірка: `git grep -nF` текстів.
+- [ ] 2.5 Порядок кроків: `plan_*` у `cmd_switch`, `cmd_theme_set`, `cmd_update`, `cmd_foundry_upgrade|add|remove`, `plan_host_switch`; `step_build` один `nix build`; `step_diff` завжди 0; `step_activate_host` `skipped`. Перевірка: `nix run . -- --json --dry switch | jq -r '.steps[].name'` дає порядок зі сценарію; `--dry theme noctalia` без `preflight` і `activate-host`.
+- [ ] 2.6 Журнал: поля `journal_write`, запис на успіх (`tx_end`) і на збій (`fail`), `failedStep` `journal`, `git diff` після успіху; `cmd_history` читає той самий файл. Перевірка: ключі в jq-фільтрі `journal_write` = перелік у вимозі.
+- [ ] 2.7 Підтвердження: `confirm` у `cmd_foundry_import|upgrade|add` і `cmd_firmware_update`; тексти `is irreversible. Go on? [y/N]`, `is irreversible: without a TTY it needs --yes`, `cancelled`; `confirm_plan` warning під `--dry`. Перевірка: `git grep -nF` текстів; у кожній з чотирьох команд `confirm` іде після `planned` і перед `execute` (тож `--dry` не питає, а відмова — до першого кроку).
+- [ ] 2.8 `theme`, `update`, preflight: `cmd_theme_set` (кроки, `unknown theme`), `cmd_update` (held, `-<input>`, `builds`, `check`, без `activate-*`), `step_preflight` (два тексти), `plan_preflight` у кожній транзакції, що будує хост. Перевірка: `git grep -nF` текстів; `nix run . -- --json --dry update | jq -r '.steps[].name'` без `activate-*`.
+- [ ] 2.9 Backlog: рядки `dangonix-transactions` у «Перевірки для вимог „лише код“» відповідають карті design.md (назви вимог); додано рядки «A transaction outlives its caller» без user manager і «An irreversible step needs a confirmation» (VM subtest: `foundry import` без TTY і `--yes` → exit 4); нові розбіжності design ↔ код, якщо знайдені, — у «Розбіжності design ↔ код». Перевірка: `git grep -n 'dangonix-transactions' docs/backlog.md` покриває кожну вимогу з позначкою «код» у карті.
+- [ ] 2.10 Закомітити звірку: `docs(seed-transaction-specs): align the spec with the code`, якщо специфікація чи карта змінилися, інакше `docs(seed-transaction-specs): record the spec check against the code`. Перевірка: `openspec validate seed-transaction-specs --strict --no-interactive` → valid; `dangonix check --fast` зелений.
+
+## 3. Інтеграція
+
+- [ ] 3.1 `openspec validate --all --strict --no-interactive` → усе valid. Перевірка: вивід без помилок.
+- [ ] 3.2 Код не змінено: `git diff --stat <base>..HEAD -- . ':!openspec' ':!docs/backlog.md'` порожній. Перевірка: порожній вивід.
+- [ ] 3.3 `dangonix check --vm | tail -n 40` (опора вимог з VM). Перевірка: `check: ok (--vm)`.
+- [ ] 3.4 GM (ручний крок: у sandbox `git worktree add` падає на RO `.git/worktrees`): `scripts/closure-diff --names <base>` з `base` з 1.1. Перевірка: список змінених derivations порожній.
+- [ ] 3.5 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
+
+## Workflow follow-up
+
+- Archive після рев'ю GM: дельта переходить в `openspec/specs/dangonix-transactions/`.
+- Засів завершено; далі за backlog — `theme-parity`.
