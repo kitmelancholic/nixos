@@ -9,7 +9,7 @@
     caelestia = {
       name = "Caelestia";
       description = "Caelestia as the complete Hyprland desktop shell.";
-      status = "experimental";
+      status = "stable";
       module = ./caelestia;
     };
   };

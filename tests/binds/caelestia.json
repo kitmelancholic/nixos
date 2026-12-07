@@ -30,11 +30,6 @@
     "key": "SUPER + comma"
   },
   {
-    "action": "hl.dsp.window.cycle_next()",
-    "flags": {},
-    "key": "ALT + Tab"
-  },
-  {
     "action": "hl.dsp.exec_cmd(browser)",
     "flags": {},
     "key": "SUPER + B"
@@ -227,5 +222,10 @@
       "mouse": true
     },
     "key": "SUPER + mouse:273"
+  },
+  {
+    "action": "hl.dsp.window.cycle_next()",
+    "flags": {},
+    "key": "ALT + Tab"
   }
 ]

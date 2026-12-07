@@ -33,12 +33,6 @@ in
     bar = shell;
     notifications = shell;
     wallpaper = shell;
-    # shell.polkit_agent = false: hyprpolkitagent registers instead.
-    polkit = {
-      name = "hyprpolkitagent";
-      unit = "hyprpolkitagent.service";
-      registered = "Adding new listener";
-    };
 
     palette = "shell";
     toolkit = "shell";

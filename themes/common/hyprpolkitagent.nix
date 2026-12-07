@@ -1,6 +1,14 @@
+# Polkit agent for every theme: the shells have none of their own (Noctalia
+# runs with shell.polkit_agent = false), so this module fills the polkit role.
 { pkgs, ... }:
 
 {
+  dangonix.roles.polkit = {
+    name = "hyprpolkitagent";
+    unit = "hyprpolkitagent.service";
+    registered = "Adding new listener";
+  };
+
   systemd.user.services.hyprpolkitagent = {
     Unit = {
       Description = "Hyprland polkit authentication agent";

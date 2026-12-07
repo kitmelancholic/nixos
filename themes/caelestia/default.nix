@@ -2,13 +2,18 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 
+let
+  helpers = import ../../home/hyprland/lua-helpers.nix { inherit lib; };
+in
 {
   imports = [
     inputs.caelestia.homeManagerModules.default
     ../common/hyprpolkitagent.nix
+    ./roles.nix
   ];
 
   # Caelestia does not write color-scheme; switch to "shell" once it does.
@@ -41,12 +46,22 @@
     enable = true;
     systemd.enable = true;
     cli.enable = true;
-    cli.settings.theme.enableGtk = false;
+    cli.settings.theme = {
+      enableGtk = false;
+      # toolkit = "none": nobody themes Qt (no QT_QPA_PLATFORMTHEME); stop the
+      # CLI writing qtengine files no app reads.
+      enableQt = false;
+    };
   };
 
-  dangonix.hyprland.coreBinds = false;
+  # The volume and keyboard-backlight roles call these (Caelestia has no IPC).
+  home.packages = [
+    pkgs.wireplumber
+    pkgs.brightnessctl
+  ];
 
-  wayland.windowManager.hyprland.settings = {
-    bind = import ./binds.nix { inherit lib; };
-  };
+  # windowSwitcher is empty: ALT+Tab is a Hyprland dispatcher, not a role command.
+  wayland.windowManager.hyprland.settings.bind = [
+    (helpers.mkBind "ALT + Tab" "hl.dsp.window.cycle_next()")
+  ];
 }
