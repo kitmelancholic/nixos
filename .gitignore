@@ -2,5 +2,3 @@
 
 # Scratch copies for state-changing tests (docs/workflow.md).
 /.worktrees/
-# Legacy: campaign I logs, kept until the GM moves them out of the checkout.
-/.campaign/
