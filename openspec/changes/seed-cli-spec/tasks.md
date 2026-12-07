@@ -30,10 +30,10 @@
 
 ## 3. Інтеграція
 
-- [ ] 3.1 `openspec validate --all --strict --no-interactive` → усе valid (`agent-workflow`, `theme-contract`, `keybindings`, зміна). Перевірка: вивід без помилок.
-- [ ] 3.2 Код не змінено: `git diff --stat <base>..HEAD -- . ':!openspec' ':!docs/backlog.md'` порожній. Перевірка: порожній вивід.
+- [x] 3.1 `openspec validate --all --strict --no-interactive` → усе valid (`agent-workflow`, `theme-contract`, `keybindings`, зміна). Перевірка: вивід без помилок.
+- [x] 3.2 Код не змінено: `git diff --stat <base>..HEAD -- . ':!openspec' ':!docs/backlog.md'` порожній. Перевірка: порожній вивід.
 - [ ] 3.3 GM (ручний крок: у sandbox `git worktree add` падає на RO `.git/worktrees`): `scripts/closure-diff --names <base>` з `base` з 1.1. Перевірка: список змінених derivations порожній.
-- [ ] 3.4 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
+- [x] 3.4 Повний `dangonix check | tail -n 40`. Перевірка: `check: ok (--full)`.
 
 ## Workflow follow-up
 
