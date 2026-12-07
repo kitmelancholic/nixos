@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  dangoNix: NixOS and Home Manager flake for one ThinkPad (host `nixos`),
+  Hyprland with switchable themes. Invariants, the edit loop, git and
+  permission rules are in AGENTS.md at the repository root: read it first,
+  it wins over anything here.
+  Hard gate: `dangonix check` (`nix run . -- check` before it is installed).
+  A change is not done until it passes.
+
+rules:
+  proposal:
+    - Name every AGENTS.md invariant the change touches (or write "none"), and how it is kept.
+    - List the changes the user will see (keys, commands, apps, look, services); "none" if internal.
+  tasks:
+    - The last task is always `dangonix check`; use `dangonix check --vm` when transaction code changes.
+
+operations:
+  apply:
+    guidance:
+      - List every changed file that is not in tasks.md, each with the reason.
+      - Add the output of `scripts/closure-diff --names HEAD` to the summary.
