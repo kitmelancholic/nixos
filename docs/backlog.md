@@ -77,6 +77,7 @@
 
 - `theme-contract` «A theme never changes the host» (check `host-theme-independent`: `drvPath` хоста однаковий при кожній темі реєстру в `state.json`).
 - `theme-contract` «A fixed appearance is written for apps» (check `look`: `dconf.settings` і `look.json` кожної теми за її `appearance`).
+- `keybindings` «Core binds call the theme's roles», сценарій «Optional role left empty» (check `binds-empty-role`: тестова тема без опційної ролі не має її бінда).
 - `dangonix-cli` «Global flags precede the command» і коди виходу 2, 3 (check `cli-usage`: виклики з fixture-конфігом без VM).
 - `dangonix-cli` «Every mutating command plans under --dry», частина «без змін» (check `cli-dry`: `--dry` на кожному рядку таблиці не змінює файлів і профілів).
 - `dangonix-cli` «check has four modes» (негативний тест у scratch-копії: бите посилання, помилка shellcheck → exit 1 з `check: <step> failed`).

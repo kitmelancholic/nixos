@@ -109,7 +109,7 @@ tasks — українською. Опис кожної вимоги до 500 с
 
 | Вимога | Що перевіряє |
 |---|---|
-| Core binds call the theme's roles | фікстура кожної теми, що вмикає бінди ядра (дії ролей у `tests/binds/<id>.json`) + код (`home/hyprland/binds.nix:113`, `:123`); частина «role key is bound» — check `bindings` |
+| Core binds call the theme's roles | фікстура кожної теми, що вмикає бінди ядра (дії ролей у `tests/binds/<id>.json`); частина «role key is bound» — check `bindings`; `coreBinds = false` — код (`home/hyprland/binds.nix:123`). Сценарій «Optional role left empty» — **код** (`home/hyprland/binds.nix:113`): жодна тема з біндами ядра зараз не лишає опційну роль порожньою → backlog, check `binds-empty-role` |
 | The bind fixture is frozen | check `binds-fixture` (`lib/checks.nix:148`) для кожної теми реєстру |
 | Resolved keys are unique | check `bindings` (`lib/checks.nix:203`) |
 | Core binds are described and present | check `bindings` |
