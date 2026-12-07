@@ -5,9 +5,10 @@
 ## Документи
 - [vision](docs/vision.md) - що це, цілі, чому NixOS.
 - [design](docs/design.md) - цільова архітектура: контракт тем, `dangonix`, енергія, трафік, Foundry, відбиток, безпека.
-- [pre-historic-state](docs/pre-historic-state.md) - стан репо на c1q00 (точка відліку) і його недоліки.
-- [remake](docs/remake.md) - кампанія перебудови: квести, правила, твоя участь.
-- [tasks](docs/tasks.md) - завдання для агентів (англ.), по розділу на квест.
+- [themes](docs/themes.md) - контракт тем і інтерв'ю для нової теми.
+- [workflow](docs/workflow.md) - як агенти змінюють репо (англ.): OpenSpec, gate, `blocked:`.
+- [backlog](docs/backlog.md) - ідеї, що чекають на OpenSpec-зміну; самі зміни й специфікації - `openspec/`.
+- Кампанія I (квести, журнал, точка відліку) - тег `campaign-I-archive`, напр. `git show campaign-I-archive:docs/remake.md`.
 
 ## dangonix
 

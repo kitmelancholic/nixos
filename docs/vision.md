@@ -1,6 +1,6 @@
 # dangoNix - бачення
 
-Навіщо цей конфіг і що він має давати. Як це реалізується - [design](design.md); з чого почали (c1q00) - [pre-historic-state](pre-historic-state.md); як дійти - [remake](remake.md).
+Навіщо цей конфіг і що він має давати. Як це реалізується - [design](design.md); з чого почали й як дійшли (кампанія I) - тег `campaign-I-archive`.
 
 ## Що це
 Мій особистий конфіг NixOS + Home Manager для одного ноутбука (ThinkPad, хост `nixos`, юзер `kit`). Репозиторій: `github.com/kitmelancholic/nixos`, checkout у `~/nixos`. Раніше називався kitOS.

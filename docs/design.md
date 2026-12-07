@@ -1,6 +1,6 @@
 # dangoNix - design doc
 
-Як [бачення](vision.md) реалізується. Описує **цільовий** стан; з чого почали (стан на c1q00) - [pre-historic-state](pre-historic-state.md), як дійти - [remake](remake.md). Кожен факт про цільовий стан живе тільки тут; інші доки посилаються на секції.
+Як [бачення](vision.md) реалізується. Описує **цільовий** стан; з чого почали й як дійшли (кампанія I) - тег `campaign-I-archive`. Кожен факт про цільовий стан живе тільки тут; інші доки посилаються на секції.
 
 ## 1. Принципи
 1. **Хост володіє можливостями, тема - виглядом.** Тема ніколи не вимагає зміни хоста. Якщо майбутній темі потрібна host-можливість (напр. PAM service), її додають у хост безумовно, до появи теми. Boot splash і greeter - host-owned, однакові для всіх тем.
@@ -41,14 +41,15 @@ themes/
 tests/binds/<id>.json   frozen fixture біндів
 tests/dangonix-vm/      fixture-flake і VM-тест транзакцій
 scripts/closure-diff    oracle: порівнює drvPath, тільки eval
-scripts/quest-verify, campaign, agent, review, lint-docs, lint-commits, next-version, opt
+scripts/lint-docs, lint-commits, next-version, opt, context-watch, claude-statusline
 scripts/hooks/          git-guard, ref-guard, commit-msg (спільні для обох агентів)
-.github/workflows/ci.yml  eval + лінт + oracle + збірка (хост без Foundry) на кожен push і PR
+.github/workflows/ci.yml  eval + лінт + коміти + OpenSpec + збірка (хост без Foundry) на кожен push і PR
 docs/themes.md          довідка по контракту + інтерв'ю для нової теми
-AGENTS.md, CLAUDE.md (@AGENTS.md), .agents/skills/quest/
+AGENTS.md, CLAUDE.md (@AGENTS.md), .agents/skills/openspec*/ (симлінки в .claude/skills/)
 .mcp.json, .claude/settings.json, .codex/ (config.toml, hooks.json, rules/)
 README.md               мануал для мене (intro + команди + fresh install)
-docs/                   vision, design, pre-historic-state, remake (укр., для мене); tasks.md (англ., для агентів)
+docs/                   vision, design, backlog (укр., для мене); workflow.md (англ., для агентів)
+openspec/               специфікації й зміни (config.yaml)
 ```
 
 ## 3. Теми
@@ -69,7 +70,7 @@ themes.noctalia = {
   variant = { };
 };
 ```
-`experimental` лише ховає тему з `dangonix theme` без `--all` і ніколи не послаблює перевірки. Виняток - тимчасовий warning mode для Caelestia (з c1q20 до кампанії II).
+`experimental` лише ховає тему з `dangonix theme` без `--all` і ніколи не послаблює перевірки. Виняток - тимчасовий warning mode для Caelestia (з c1q20, доки Caelestia не виконає контракт; `docs/backlog.md`).
 
 ### Ролі (контракт)
 Ядро (Hyprland, apps, input, frontend-сервіси) викликає **ролі**, а не провайдерів. Нова тема = "заповни ролі й пройди перевірки". Чотири види:
@@ -80,14 +81,14 @@ themes.noctalia = {
 
 | Роль | Вид | Обов'язкова | Де використовується |
 |---|---|---|---|
-| `launcher` | command | так (→ `search` у кампанії II) | SUPER+R |
+| `launcher` | command | так (→ `search`, backlog) | SUPER+R |
 | `session` | command | так | SUPER+Escape, SUPER+Shift+W |
 | `osd` | command ×8 | так | XF86 (гучність, мікрофон, яскравість, підсвітка) |
 | `screenshot` | command | так (`region`, `full`; `window` опц.) | Print, Shift+Print, SUPER+Print |
 | `lock` | provider | рівно один | `loginctl lock-session`, idle, suspend |
 | `idle`, `bar`, `notifications`, `polkit` | provider | рівно один | checks, `dangonix doctor` |
 | `wallpaper` | provider | так | checks |
-| `batteryWarning` | provider | так (з кампанії II) | shell або `themes/common/low-battery-notify.nix` |
+| `batteryWarning` | provider | так (backlog) | shell або `themes/common/low-battery-notify.nix` |
 | `palette` | declaration | так | `shell \| static` |
 | `toolkit` | declaration | так | GTK/Qt/cursor: `shell \| none` |
 | `appearance` | declaration | так | темний чи світлий режим: `shell \| dark \| light`, з `dangonix.look` ([вигляд](#вигляд)) |
@@ -239,7 +240,7 @@ Runtime-відповідник - **`dangonix doctor`**: один власник 
 - `search` шукає в назві й описі по обох зафіксованих nixpkgs, тож показана версія - та, що встановиться (перший пошук після `update` - десятки секунд, далі eval cache). «Встановлено» - за зібраною системою: `home.packages` і `environment.systemPackages`.
 - `install` перевіряє, що атрибут існує в зафіксованому nixpkgs, і відмовляє (exit 4) з назвою опції, якщо для програми є опція NixOS чи Home Manager (`programs.<name>.enable`): такій програмі мало пакета. Тільки `home.packages`; системні пакети й сервіси - лише в коді.
 
-**Свідомо не команди.** `nix fmt` - форматування, не обгортається. `scripts/` (closure-diff, quest-verify, campaign, next-version, opt, lint-*) - інструменти розробки репо, не системи; єдиний міст - `dangonix check`. `docker`, `tailscale`, `op`, `fprintd-*` викликаються напряму: dangonix обгортає тільки те, де додає стан, транзакцію або захист. Zoom і scale моніторів, lock, suspend - бінди.
+**Свідомо не команди.** `nix fmt` - форматування, не обгортається. `scripts/` (closure-diff, next-version, opt, lint-*) - інструменти розробки репо, не системи; єдиний міст - `dangonix check`. `docker`, `tailscale`, `op`, `fprintd-*` викликаються напряму: dangonix обгортає тільки те, де додає стан, транзакцію або захист. Zoom і scale моніторів, lock, suspend - бінди.
 
 ### `effect` і `agent`
 | effect | Значення | У search | `--json` перевірка | Lock |
@@ -249,7 +250,7 @@ Runtime-відповідник - **`dangonix doctor`**: один власник 
 | `state` | пише `state.json`, `flake.lock` або user data | ні | з `--dry` | так |
 | `host` | змінює або активує системну конфігурацію | ні | з `--dry` | так |
 
-`agent` (`allow | ask`) - чи агент запускає команду без мене. `wraps` - сирі команди, які рядок обгортає; з нього генерується deny для агентів у managed settings ([§11](#агенти)). `allow` - тільки `read`; `runtime`, `state` і `host` - `ask`, виняток - `clipboard` (`ask`, бо історія може містити паролі: з `--dry` він нічого не показує). Rules не генеруються і не змінюються з кожною новою командою: `--dry` приймає кожна команда (для `read` він нічого не міняє), тож агентові досить двох allow - `dangonix --dry …` і `dangonix check …`; усе інше без правила, і Claude Code питає (headless - відмовляє), а sandbox Codex не дає активувати. Catch-all `ask` не можна: в обох CLI ask сильніший за allow. Так файли дозволів, які агент сам міняти не може, не потребують ходу майстра на кожен квест.
+`agent` (`allow | ask`) - чи агент запускає команду без мене. `wraps` - сирі команди, які рядок обгортає; з нього генерується deny для агентів у managed settings ([§11](#агенти)). `allow` - тільки `read`; `runtime`, `state` і `host` - `ask`, виняток - `clipboard` (`ask`, бо історія може містити паролі: з `--dry` він нічого не показує). Rules не генеруються і не змінюються з кожною новою командою: `--dry` приймає кожна команда (для `read` він нічого не міняє), тож агентові досить двох allow - `dangonix --dry …` і `dangonix check …`; усе інше без правила, і Claude Code питає (headless - відмовляє), а sandbox Codex не дає активувати. Catch-all `ask` не можна: в обох CLI ask сильніший за allow. Так файли дозволів, які агент сам міняти не може, не потребують ручного кроку GM на кожну зміну.
 
 З таблиці генеруються: help, fish completions, `dangonix commands --json`, що показує search, що проганяє `--json`-перевірка, хто бере lock.
 
@@ -290,7 +291,7 @@ nix --extra-experimental-features 'nix-command flakes' run ~/nixos -- switch
 - Gate - `dangonix check`: збирає host toplevel і кожну тему; при помилці повертає `flake.lock` байт-у-байт; ніколи не switch'ить.
 - CI на GitHub - другий gate: та сама `check --fast`, оракул і повна збірка checks та хоста без Foundry (ліцензійний пакет) на кожен push і PR. CD немає: switch завжди робиш ти.
 - Kernel - `linuxPackages_latest`, оновлюється тільки через gated `dangonix update`.
-- Login: SDDM + `thyx`, спільний для всіх тем. Plymouth - host-owned, у кампанії III після LUKS: він малює запит пароля диска.
+- Login: SDDM + `thyx`, спільний для всіх тем. Plymouth - host-owned, після LUKS (backlog): він малює запит пароля диска.
 
 ## 7. Енергія і фон
 Реалізує [цілі 2 і 3](vision.md#цілі-по-пріоритетності). Один user-сервіс `dangonix-saver` (ppd лишається), прив'язаний до `graphical-session.target`, керує і енергією, і трафіком ([§8](#8-трафік)). Слухає UPower, NetworkManager, Hyprland config reload, resume.
@@ -424,10 +425,9 @@ PAM-стек послідовний: `pam_fprintd` чекає палець і п
 ### Агенти
 - **Managed settings Claude Code** генерує NixOS-модуль: `/etc/claude-code/managed-settings.json`, змінюється тільки через switch, налаштування репо його не послаблять. Вміст: sandbox `enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`; `credentials.files` deny для `~/.ssh`, `~/.config/gh`, `~/.local/share/keyrings`, `~/.1password`, профілю Zen; `network.allowedDomains` - GitHub, `cache.nixos.org`, cachix; `network.allowUnixSockets` - тільки сокет nix-daemon (сокети Docker і 1Password - ні); `Read(...)` deny на ті самі шляхи, бо інструмент Read працює поза sandbox. `bubblewrap` і `socat` - у системі. Точні ключі звірити з документацією Claude Code під час реалізації.
 - **Codex** - ті самі обмеження через `/etc/codex/` (managed `config.toml`/`requirements.toml` з NixOS-модуля): sandbox `workspace-write` обов'язковий, ті самі deny на шляхи й домени. Точні ключі звірити з документацією Codex.
-- `scripts/campaign` запускає агента (`claude` чи `codex`) цілком у bubblewrap: видно тільки `~/nixos`, `~/.claude` або `~/.codex` і сокет nix-daemon.
 - **Сирі команди, які обгортає `dangonix`,** агентам заборонені тими самими managed settings (deny генерується з поля `wraps` таблиці команд): `nixos-rebuild`, `home-manager switch`, `switch-to-configuration`, `nix-env --set`, `nix-env -i`, `nix profile install`, `nix-collect-garbage`, `nix flake update`, `fwupdmgr update`, `fprintd-enroll`, `fprintd-delete`, `tailscale funnel`, `restic`, `systemctl start|stop|restart foundryvtt-*`, `nmcli … metered`, `Edit`/`Write` на `state.json` і `packages.json`. Агент змінює систему тільки через `dangonix`. Мені - тільки підказка: fish-функції `nixos-rebuild` і `home-manager` друкують «це робить `dangonix switch`», сира команда - `command nixos-rebuild …`; ручні кроки після exit 3 працюють.
 - `.claude/settings.json` у репо лишається для allow/ask ([§12](#12-агенти)).
-- **Перевірити при реалізації:** клітка `scripts/campaign` має бачити й fail-closed hook `~/.config/dangonix/hooks/bash-guard` ([§12](#12-агенти)), `~/.claude.json` і `~/.cache/nix`, інакше кожна Bash-команда героя падає; клієнт `nix` сам качає flake inputs і пише в `~/.cache/nix`, тож `allowedDomains` і дозволений запис мають це покривати (домени - з `flake.lock`); read-команди `dangonix` (`status`, `doctor`, `foundry status`, `security`) потребують D-Bus, systemd і сокета tailscaled - краще виключити `dangonix` із sandbox, ніж відкривати агенту session bus (там keyring з порожнім паролем); deny на `state.json`/`packages.json` має стосуватися тільки checkout'у, а квест, що змінює їхню схему, отримує виняток; `tailscale funnel` без sudo - через `tailscale set --operator=kit`, а не NOPASSWD.
+- **Перевірити при реалізації:** клієнт `nix` сам качає flake inputs і пише в `~/.cache/nix`, тож `allowedDomains` і дозволений запис мають це покривати (домени - з `flake.lock`); read-команди `dangonix` (`status`, `doctor`, `foundry status`, `security`) потребують D-Bus, systemd і сокета tailscaled - краще виключити `dangonix` із sandbox, ніж відкривати агенту session bus (там keyring з порожнім паролем); deny на `state.json`/`packages.json` має стосуватися тільки checkout'у, а зміна, що змінює їхню схему, отримує виняток; `tailscale funnel` без sudo - через `tailscale set --operator=kit`, а не NOPASSWD.
 
 ### Бекапи
 restic у власну теку на зовнішньому HDD (решту файлів диска не чіпає): `/home` без кешів і `/var/lib/foundryvtt-*`. Стартує сам, коли підключаю диск, і сповіщає «можна від'єднувати». `dangonix backup [list|now|check|restore]`; відновлення - тільки в окрему теку. Перевірене відновлення - умова переходу до LUKS. Згодом - друга копія в хмарі (там же - важливі файли з HDD, яких більше ніде немає).
@@ -441,8 +441,8 @@ restic у власну теку на зовнішньому HDD (решту фа
 **Не робимо:** антивірус, USBGuard, AppArmor/firejail, hardened kernel і профіль `hardened` (ламають Steam, Proton, `nix-ld`), `security.protectKernelImage` (вимикає гібернацію), VPN за замовчуванням, FIDO2-ключ (немає), DNS over TLS (поки).
 
 ## 12. Агенти
-- **Claude Code і Codex на рівних.** Будь-який з них виконує або продовжує будь-який квест: стан - тільки в репо (`docs/tasks.md`, журнал `docs/progress.md` з рядком `agent:` у кожному записі, git). Одна процедура квесту `.agents/skills/quest/SKILL.md` (`/quest` у Claude, `$quest` у Codex), один `scripts/agent` для headless-запуску обох, суддя - окремий виклик `scripts/review`, тож може бути іншим агентом; його запускає `scripts/campaign`, а не агент, бо sandbox агента не пускає в мережу. Моделі й ліміти контексту за tier (squire, hero, cleric, judge) - таблиця в `.agents/models.md`. Агенти в кампанії ніколи не запускають субагентів (`--disallowedTools Agent`, `agents.enabled=false`): кожен збирає свій контекст з нуля і множить вартість. Graphify видалено; Zed `codex-acp` лишається. Обидва CLI з nixpkgs-unstable, self-updater off, оновлюються через `dangonix update`.
-- **Дешевий виконавець, дорогий контроль.** Squire бере короткі механічні квести зі строгим oracle (`diff=none`, кілька кроків), hero - решту, cleric - ключові квести й ретраї, judge - боси й long rest. Слабкість дешевої моделі - губить деталі на довгому контексті й упевнено помиляється - закривають `quest-verify` і ретрай cleric'ом, а не довіра до моделі. Тому квест на squire має бути коротким, а контекст - малим: hook `scripts/context-watch` (PostToolUse, Claude Code і Codex) попереджає на `warn` токенів «досить досліджувати» і на `hard` «заверши або поверни квест `провалений кидок`», ретрай зберігає незакомічену роботу; CLI компактує не пізніше `compact`. Ліміти за tier: squire 80k/95k/100k (вище 100k Haiku дорожчає), hero 120k/160k/180k, cleric 160k/220k/240k, judge лише compact 240k. Спільнота тримає 100–120k для старих моделей; сучасні Sonnet/Opus тримають якість до ~200–250k, а 1M-вікно за замовчуванням не варто заповнювати: вартість росте з контекстом × ходами. Числа перекалібруються за `scripts/trace` після першої кампанії (дослідження - `research/context-scope.md`). Пороги вручну - `DANGONIX_CTX_WARN`. Stop-хук `scripts/quest-stop` один раз не дає квест-сесії закінчитись без запису в журналі. Ідея - з [r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/s/1o8ZR3kjl3), 2026-10.
+- **Claude Code і Codex на рівних.** Будь-який з них веде будь-яку зміну: стан - тільки в репо (OpenSpec-зміна в `openspec/changes/<name>/` з її `tasks.md`, архів змін, git). Процес - [workflow](workflow.md): propose → apply → archive, ідеї чекають у `docs/backlog.md`, scope коміту - ім'я зміни. Агент, що не може продовжити, пише `blocked: <kind> — …` під таском і зупиняється. Агенти ніколи не запускають субагентів: кожен збирає свій контекст з нуля і множить вартість. Graphify видалено; Zed `codex-acp` лишається. Обидва CLI з nixpkgs-unstable, self-updater off, оновлюються через `dangonix update`.
+- **Контекст.** Hook `scripts/context-watch` (PostToolUse, Claude Code і Codex) один раз попереджає на `DANGONIX_CTX_WARN` токенів (типово 150k, «досить досліджувати») і на `DANGONIX_CTX_HARD` (типово 200k, «заверши або `blocked: context`»), однаково для всіх моделей; ніколи не блокує. Сучасні Sonnet/Opus тримають якість до ~200–250k, а 1M-вікно за замовчуванням не варто заповнювати: вартість росте з контекстом × ходами. Ідея - з [r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/s/1o8ZR3kjl3), 2026-10. Кампанія I (квести, tiers, журнал) - тег `campaign-I-archive`.
 - **`AGENTS.md`** англійською, < 60 рядків, описує тільки те, що вже існує; `CLAUDE.md` - один рядок `@AGENTS.md`. Будь-яка зміна, на яку покладаються агенти, оновлює його в тому самому коміті. README - для мене, AGENTS.md - для агентів; не дублюють одне одного.
 - **Інваріанти для агентів:** не чіпати `hardware-configuration.nix`; тема не змінює хост; кожна тема проходить `dangonix check`; не прибирати й не перебиндовувати наявні клавіші; clipboard і search - core; `settings.toml` Noctalia - тільки через named keys; `ask`-команди і `sudo` - тільки на запит; `state.json` - тільки на запит.
 - **Цикл:** edit → `nix fmt` → `dangonix check --fast` → `dangonix check` → `scripts/closure-diff --assert-same HEAD` (або очікувані зміни); після зміни теми - `dangonix doctor`. Тести, що навмисно змінюють стан, - у тимчасовому worktree.
@@ -457,7 +457,7 @@ restic у власну теку на зовнішньому HDD (решту фа
 
 ## 14. Свідомо поза scope
 - **Відкладено:** `dangonix.textSize`; `dangonix display` (zoom і scale з CLI, поки тільки бінди); OCR, color picker, запис екрану; agent hotkey, tmux layouts, worktree helpers, timed passwordless sudo; calculator/emoji hotkeys, LocalSend, Wi-Fi QR, web apps, reminders, screensaver.
-- **Безпека і data safety** ([§11](#11-безпека)) - кампанії II і III. До бекапів ніщо не захищає `/home`, світи Foundry і стан застосунків.
+- **Безпека і data safety** ([§11](#11-безпека)) - у backlog. До бекапів ніщо не захищає `/home`, світи Foundry і стан застосунків.
 - **Відкинуто:** screenshot-to-theme pipeline, visual regression, одна палітра для всіх shell'ів, XP title bars через plugin, ThinkPad charge limit, multi-host.
 
 ## 15. Ручні кроки, що лишаються (inherent)
