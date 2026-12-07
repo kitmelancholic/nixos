@@ -85,12 +85,14 @@
 - `dangonix-cli` «Global flags precede the command», «Help, completions and the command list come from the table» (help і `commands`), «Every command prints one result» (конверт read-команд, warnings на stderr) і «Exit codes» (2; 3 — VM subtest `dangonix-transactions`) (check `cli-usage`: виклики з fixture-конфігом без VM).
 - `dangonix-cli` «Every mutating command plans under --dry», частина «без змін» (check `cli-dry`: `--dry` на кожному рядку таблиці не змінює файлів і профілів).
 - `dangonix-cli` «check has four modes» (негативний тест у scratch-копії: бите посилання, помилка shellcheck → exit 1 з `check: <step> failed`).
-- `dangonix-transactions` незмінений хост → `activate-host` `skipped` (VM subtest).
-- `dangonix-transactions` «A build failure activates nothing» (VM subtest: варіант фікстури, що не збирається).
-- `dangonix-transactions` «Theme switch touches only home» (VM: `world()["system"]` той самий після `theme`).
+- `dangonix-transactions` «State and host commands run as one locked transaction»: чужий користувач → exit 4 до першого кроку; `runtime`-команди без lock і журналу (VM subtests).
+- `dangonix-transactions` «A transaction outlives its caller»: без systemd user manager — warning і транзакція в cgroup викликача (VM subtest без `user@1000`).
+- `dangonix-transactions` «A failed recovery exits 3 with the commands to finish by hand» (VM subtest: відновлення, що навмисно падає → exit 3 і `manual`).
+- `dangonix-transactions` «Transaction steps run in a fixed order»: незмінений хост → `activate-host` `skipped`; збій build нічого не активує (VM subtests: варіант без змін хоста, варіант, що не збирається).
+- `dangonix-transactions` «An irreversible step needs a confirmation» (VM subtest: `foundry import` без TTY і `--yes` → exit 4, store без змін).
+- `dangonix-transactions` «theme touches only home» (VM: `world()["system"]` той самий після `theme`).
 - `dangonix-transactions` «update checks and never switches» (VM subtest: `update` з падінням check повертає `flake.lock`).
-- `dangonix-transactions` preflight без ZIP → `failedStep: "preflight"`, чужий користувач → exit 4 (VM subtests).
-- `dangonix-transactions` збій відновлення → exit 3 і `manual` (VM subtest: відновлення, що навмисно падає).
+- `dangonix-transactions` «The Foundry preflight runs wherever the host is built»: без ZIP → `failedStep: "preflight"` до build (VM subtest).
 
 ## Відкладено
 
