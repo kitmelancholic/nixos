@@ -39,6 +39,17 @@ let
     '';
   };
 
+  # OpenSpec telemetry is opt-out; the wrapper turns it off wherever openspec
+  # runs (terminal, agents), not only in shells that read session variables.
+  openspecNoTelemetry = pkgs.symlinkJoin {
+    inherit (pkgsUnstable.openspec) name meta;
+    paths = [ pkgsUnstable.openspec ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/openspec --set OPENSPEC_TELEMETRY 0
+    '';
+  };
+
   # Not in nixpkgs; upstream Electron AppImage. In-app updates won't apply
   # (read-only store): bump version + hash here instead.
   learnharness =
@@ -120,7 +131,7 @@ in
       piWithNpm # pi-coding-agent from unstable (26.05 lags far behind); sets PI_SKIP_VERSION_CHECK=1, PI_TELEMETRY=0
       pkgsUnstable.claude-code # unstable: tracks upstream releases closely; wrapper sets DISABLE_AUTOUPDATER=1
       pkgsUnstable.codex # unstable, no self-update (check_for_update_on_startup = false)
-      pkgsUnstable.openspec # spec-driven changes (openspec/); unstable only, not in 26.05
+      openspecNoTelemetry # spec-driven changes (openspec/); unstable only, not in 26.05; wrapper sets OPENSPEC_TELEMETRY=0
       mcp-nixos # NixOS/Home Manager option and package lookup for both agents
       bubblewrap # Claude Code sandbox (.claude/settings.json `sandbox`)
       socat # Claude Code sandbox network proxy
