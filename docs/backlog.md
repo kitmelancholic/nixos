@@ -9,7 +9,6 @@
 Огляд діапазону `c1r2..HEAD` (c1q22; `git show campaign-I-archive:docs/progress.md`).
 
 - Експериментальні теми з порожніми ролями не перевіряються на других провайдерів (перевірка 3, `providers`).
-- `scripts/check` і `just` досі згадані в `pdf2md.md`.
 
 ## Need review
 
@@ -49,7 +48,6 @@
 - «Два greeter'и підряд» після входу: не діагностовано (`journalctl -u display-manager -b`); взяти, лише якщо досі буває.
 - Зміна `theme-parity`: послаблення `experimental` (warning замість помилки для відсутньої ролі, пропуск перевірки 3 на других провайдерів) — лишити чи прибрати; брати, коли з'явиться нова experimental-тема (рішення GM 2026-12-08: статус лишається, Caelestia — stable). Поглинає другий пункт «Знахідок судді c1q22».
 - Qt-тематизація Caelestia: апстрім (`caelestia-dots/caelestia`, `hypr/hyprland/env.lua`) ставить `QT_QPA_PLATFORMTHEME=qtengine` і пакети `qtengine`, `darkly`, Papirus (компонент `qt` у `manifest.toml`); HM-модуль Caelestia цього не робить, тож у dangoNix `theme.enableQt = false`, `toolkit = "none"`. Увімкнути: `pkgs.qtengine` (є в nixpkgs), змінна в home Caelestia, стиль і іконки, `enableQt = true`, `toolkit = "shell"`; Qt-застосунки зміняться на вигляд.
-- Застарілі правила `.codex/rules/dangonix.rules`: `scripts/check`, `just`, `kit-profile`, `kit-theme`, `foundry*`.
 
 ## Розбіжності design ↔ код
 
