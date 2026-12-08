@@ -59,7 +59,7 @@
 - Check 4 / бінди: cheatsheet `keys.json`, `dangonix keys`, SUPER+F1 з design не існують.
 - Check 7 / дозволи агентів: design — лише два allow, «усе інше без правила»; check `commands` вимагає ask/prompt-правило на кожну команду з `agent = ask`.
 - `dangonix check`: design — завжди лінт доків і комітів; код — доки й shellcheck (коміти лінтує CI); режиму `--docs` у design немає.
-- Вивід CLI: design — прогрес збірки через `nix-output-monitor`, рамка підсумку мутації, українська мова; код — `ui.sh` без прогресу й рамки, текст англійський (зміни `cli-build-progress`, `cli-ukrainian`).
+- Вивід CLI: design — українська мова; код — текст англійський (зміна `cli-ukrainian`).
 - Команди з design, яких немає в коді: `rollback`, `clean`, `security`, `keys`, `clipboard`, `pkg *`, `power`, `net *`, `fingerprint *`, `backup *`, `foundry share`, `foundry add --copy-from`; немає класу «проста мутація» (більшість — «Цілі колишньої кампанії II»).
 - `--metered-ok` розбирається, але ні на що не впливає; exit 4 «лімітне з'єднання» не реалізовано.
 - `state.json`: поля `fingerprint` з design у коді немає.
