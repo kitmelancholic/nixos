@@ -38,7 +38,6 @@
 - Дрібниці: git identity в конфігу, Proton-GE, без Discord (Vesktop лишається), оптимізація store.
 - Відкат і прибирання: `dangonix rollback`, `dangonix clean` без шкоди Foundry.
 - Фінальні доки: README = мануал.
-- Вивід CLI, зміна `cli-output-style`: `lib/dangonix/ui.sh` (кольори за ролями, іконки, плашка `DRY`, помилки з `help:`), прогрес збірки через `nix-output-monitor`, diff через `nvd`; вигляд затверджено 2026-10-20 (design §5 «Вивід»). Був кроком 5 c1q13 і частиною c1q14, не зроблений.
 - Сирі команди лише через `dangonix`: deny для агентів генерується з поля `wraps` таблиці команд (managed settings, design §11 «Агенти»); fish-функції `nixos-rebuild` і `home-manager` підказують `dangonix switch`.
 
 ## Інфраструктура
@@ -60,7 +59,7 @@
 - Check 4 / бінди: cheatsheet `keys.json`, `dangonix keys`, SUPER+F1 з design не існують.
 - Check 7 / дозволи агентів: design — лише два allow, «усе інше без правила»; check `commands` вимагає ask/prompt-правило на кожну команду з `agent = ask`.
 - `dangonix check`: design — завжди лінт доків і комітів; код — доки й shellcheck (коміти лінтує CI); режиму `--docs` у design немає.
-- Вивід CLI: design — `lib/dangonix/ui.sh`, кольори за ролями, українська, плашка `DRY`; код — англійський текст без кольорів, `ui.sh` немає.
+- Вивід CLI: design — прогрес збірки через `nix-output-monitor`, рамка підсумку мутації, українська мова; код — `ui.sh` без прогресу й рамки, текст англійський (зміни `cli-build-progress`, `cli-ukrainian`).
 - Команди з design, яких немає в коді: `rollback`, `clean`, `security`, `keys`, `clipboard`, `pkg *`, `power`, `net *`, `fingerprint *`, `backup *`, `foundry share`, `foundry add --copy-from`; немає класу «проста мутація» (більшість — «Цілі колишньої кампанії II»).
 - `--metered-ok` розбирається, але ні на що не впливає; exit 4 «лімітне з'єднання» не реалізовано.
 - `state.json`: поля `fingerprint` з design у коді немає.
