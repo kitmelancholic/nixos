@@ -56,7 +56,7 @@ cfg() { jq -r "$@" "$DANGONIX_CONFIG"; }
 log() { printf '%s\n' "$*" >&2; }
 warn() {
   warnings+=("$1")
-  log "dangonix: warning: $1"
+  ui_warn "$1"
 }
 # json_list <word...>: a JSON array of the words (jq --args would read
 # a word such as --fast as its own option).
@@ -65,8 +65,6 @@ json_list() {
   for word; do list=$(jq -c --arg word "$word" '. + [$word]' <<<"$list"); done
   echo "$list"
 }
-# say <line>: progress; on stderr with --json, so stdout stays one JSON.
-say() { if ((json)); then log "$*"; else printf '%s\n' "$*"; fi; }
 
 # use <id>: the command being run is row <id> of the command table.
 use() {
@@ -91,13 +89,18 @@ envelope() {
     '{command: $command, ok: ($exit == 0), exit: $exit, data: $data, warnings: $warnings} + $extra'
 }
 
+# render <data> <jq filter>: the text of a result, with the jq prelude of ui.sh.
+render() {
+  jq -r --argjson steps "$steps" --argjson ui "$ui_jq" --arg command "$command_name" "$ui_jq_defs $2" <<<"$1"
+}
+
 # finish <data> <jq filter>: print the result and exit 0. The filter renders
 # the data as text; it also sees $steps.
 finish() {
   if ((json)); then
     envelope 0 "$1"
   else
-    jq -r --argjson steps "$steps" "$2" <<<"$1"
+    render "$1" "$2"
   fi
   exit 0
 }
@@ -106,7 +109,7 @@ finish() {
 # Inside a transaction it first recovers (exit 3 when that fails) and writes
 # the journal line.
 fail() {
-  local code=$1 message=$2
+  local code=$1 message=$2 shown=$2
   trap '' INT TERM
   if ((tx_open)); then
     tx_open=0
@@ -121,7 +124,7 @@ fail() {
     journal_write "$code" || warn "cannot write the journal $journal"
   fi
   [ -z "$log_file" ] || message+=" (log: $log_file)"
-  log "dangonix: $message"
+  ui_err "$code" "$shown"
   if ((json)); then
     envelope "$code" "$(jq -cn --arg error "$message" '{error: $error, manual: $ARGS.positional}' \
       --args "${manual[@]}")"
@@ -144,7 +147,8 @@ plan() {
 # otherwise the command goes on to run it.
 planned() {
   if ((dry)); then
-    finish "$1" '"dangonix --dry: would", ($steps | to_entries[] | "  \(.key + 1). \(.value.name): \(.value.detail)")'
+    finish "$1" 'badge + " dangonix --dry: would",
+      ($steps | to_entries[] | "  \(.key + 1). " + (.value.name | verb | lpad(10) | cmd) + "  " + (.value | detail))'
   fi
   planned_done=1
 }
@@ -156,6 +160,8 @@ run_step() {
   shift
   ((planned_done)) || fail 2 "$command_name: step $name runs before the plan is made"
   step_status="" step_error=""
+  ui_step "${ui_verbs[$name]:-$name}" "$(jq -r --arg name "$name" '.[] | select(.name == $name)
+    | if .name | startswith("activate-") then (.name | ltrimstr("activate-")) + ": " + .detail else .detail end' <<<"$steps")"
   "$@" >&2 || status=failed
   [ "$status" = failed ] || status=${step_status:-done}
   steps=$(jq -c --arg name "$name" --arg status "$status" \
@@ -167,7 +173,9 @@ run_step() {
 }
 
 # steps_text: the jq filter that renders a finished mutation.
-steps_text='$steps[] | "\(.status)\t\(.name): \(.detail)"'
+steps_text='(("✓" | good) + " " + ($command | value)
+    + (if (.from? // null) != null and (.to? // null) != null then ": \(.from) -> \(.to)" else "" end)),
+  "  " + ($steps | map(if .status == "skipped" then ("– " + .name | dim) else ("✓" | good) + " " + .name end) | join("  "))'
 
 # enter_scope: unless DANGONIX_SCOPE is set, re-run this command line in its
 # own user scope (dangonix-<pid>), so the transaction leaves the caller's
@@ -197,7 +205,7 @@ confirm() {
   enter_scope
   if ((yes)); then return 0; fi
   [ -t 0 ] || fail 4 "$command_name: $1 is irreversible: without a TTY it needs --yes"
-  read -r -p "dangonix: $1 is irreversible. Go on? [y/N] " answer || true
+  read -r -p "$(ui_ask "$1 is irreversible. Go on? [y/N]")" answer || true
   case $answer in
   y | Y | yes | YES) ;;
   *) fail 4 "$command_name: cancelled" ;;
@@ -416,6 +424,7 @@ tx_begin() {
 
 # tx_end: the transaction is done: journal line, then the diff it leaves.
 tx_end() {
+  ui_step Recording "$(ui_path "$journal")"
   if ! journal_write 0; then
     failed_step='"journal"'
     fail 1 "$command_name: cannot write the journal $journal"
@@ -423,8 +432,8 @@ tx_end() {
   tx_open=0
   tx_running=0
   flock -u 9
-  git -C "$flake" --no-pager diff --stat -- state.json flake.lock >&2 || true
-  git -C "$flake" --no-pager diff -- state.json >&2 || true
+  git -c color.ui="$ui_color" -C "$flake" --no-pager diff --stat -- state.json flake.lock >&2 || true
+  git -c color.ui="$ui_color" -C "$flake" --no-pager diff -- state.json >&2 || true
 }
 
 # journal_write <exit>: one line in the journal (history and rollback read it).
@@ -456,7 +465,7 @@ restore_files() {
   for file in "$state_file" "$lock_file"; do
     kept=$snapshot_dir/${file##*/}
     same_file "$kept" "$file" 2>/dev/null && continue
-    log "dangonix: putting back ${file##*/}"
+    ui_step Restoring "${file##*/}"
     if ! { cp "$kept" "$file" && same_file "$kept" "$file"; }; then
       keep_snapshot=1
       manual+=("cp $kept $file")
@@ -472,7 +481,7 @@ recover() {
   local ok=0
   restore_files || ok=1
   if ((host_activated)); then
-    log "dangonix: re-activating the host $host_before"
+    ui_step Reverting "host $(ui_path "$host_before")"
     if ! { "$sudo" "$nix_env" -p "$host_profile" --set "$host_before" &&
       "$sudo" "$host_before/bin/switch-to-configuration" switch; } >&2; then
       ok=1
@@ -490,7 +499,7 @@ recover() {
       ok=1
       manual+=("there was no home generation to go back to: fix the error, then dangonix switch --home")
     else
-      log "dangonix: re-activating home $home_before"
+      ui_step Reverting "home $(ui_path "$home_before")"
       # Home Manager removes the files of the generation it replaces, which it
       # reads from this root; the failed activation left it on home_before, so
       # without this the new generation's links outlive the recovery.
@@ -514,6 +523,7 @@ on_exit() {
   if ((tx_open)); then
     restore_files || log "dangonix: restore by hand: ${manual[*]}"
   fi
+  rm -f "$ui_nix_log"
   if [ -n "$snapshot_dir" ] && ! ((keep_snapshot)); then
     rm -rf "$snapshot_dir"
   fi
@@ -567,7 +577,7 @@ step_build() {
   local targets=() out
   if ((tx_host)); then targets+=("$(host_target)"); fi
   if ((tx_home)); then targets+=("$(home_target)"); fi
-  out=$(nix build --no-link --no-write-lock-file --json "${targets[@]}") || return 1
+  out=$(ui_build nix build --no-link --no-write-lock-file --json "${targets[@]}") || return 1
   if ((tx_host)); then built_host=$(jq -r '.[0].outputs.out' <<<"$out"); fi
   if ((tx_home)); then built_home=$(jq -r '.[-1].outputs.out' <<<"$out"); fi
 }
@@ -577,11 +587,11 @@ step_build() {
 step_diff() {
   if ((tx_host)) && [ -n "$host_before" ]; then
     echo "host:"
-    nvd diff "$host_before" "$built_host" || true
+    nvd --color "$ui_color" diff "$host_before" "$built_host" || true
   fi
   if ((tx_home)) && [ -n "$home_before" ]; then
     echo "home:"
-    nvd diff "$home_before" "$built_home" || true
+    nvd --color "$ui_color" diff "$home_before" "$built_home" || true
   fi
   return 0
 }
@@ -646,7 +656,7 @@ step_builds() {
   # shellcheck disable=SC2001  # indent every line
   sed 's/^/  /' <<<"$packages"
   if ((yes)) || ! [ -t 0 ]; then return 0; fi
-  read -r -p "dangonix: build them here? [Y/n] " answer || true
+  read -r -p "$(ui_ask "build them here? [Y/n]")" answer || true
   case $answer in
   n | N | no | NO)
     step_error="cancelled before the check; leave an input out with: dangonix update -<input>"
@@ -689,18 +699,22 @@ cmd_status() {
       built: ($selected == $active
         and ($foundry | all(.deployed == {version: .version, port: .port})))}')
   text='
-    "theme     \(.theme.selected) (active: \(.theme.active // "none"))",
-    (if .look.appearance == null then "look      unknown"
-     else "look      \(.look.mode // "unknown") (\(if .look.appearance == "shell" then "set" else "fixed" end) by \(.look.theme))" end),
-    (if .foundry == [] then "foundry   none" else
-      (.foundry[] | "foundry   \(.name) \(.version) on :\(.port), \(.state)"
+    def row(l; v; s): (l | pad(10) | tag) + (v | pad(29) | value) + s;
+    row("theme"; .theme.selected; if .theme.active == .theme.selected then "● active" | good
+      elif .theme.active == null then "○ not active" | dim else "! active: \(.theme.active)" | warn end),
+    (if .look.appearance == null then row("look"; "unknown"; "")
+     else row("look"; .look.mode // "unknown";
+       "\(if .look.appearance == "shell" then "set" else "fixed" end) by \(.look.theme)" | dim) end),
+    (if .foundry == [] then row("foundry"; "none"; "") else
+      (.foundry[] | row("foundry"; "\(.name) \(.version) on :\(.port)";
+        (if .state == "active" then "● active" | good else "○ \(.state)" | dim end)
         + (if .deployed == {version: .version, port: .port} then ""
-           elif .deployed == null then " (not deployed)"
-           else " (running \(.deployed.version) on :\(.deployed.port // "?"))" end)) end),
-    (if .built then "state     the system is built from state.json"
-     else "state     the system is not built from state.json: dangonix switch" end)'
+           elif .deployed == null then (", not deployed" | dim)
+           else (", running \(.deployed.version) on :\(.deployed.port // "?")" | dim) end))) end),
+    (if .built then row("state"; "built from state.json"; "✓" | good)
+     else row("state"; "not built from state.json"; "!" | warn), ("help:" | cmd) + " " + ("dangonix switch" | cmd) end)'
   if ((bare)); then
-    text+=', "", "dangonix help: every command"'
+    text+=', "", ("dangonix help: every command" | dim)'
   fi
   finish "$data" "$text"
 }
@@ -793,14 +807,15 @@ cmd_doctor() {
   local data text failures
   data=$(jq -cn --arg theme "$theme" --arg status "$status" --argjson findings "$findings" \
     '{theme: $theme, status: $status, findings: $findings}')
-  text='.findings[] | "\(.status | (. + "    ")[0:5]) \(.name | (. + "             ")[0:14]) \(.detail)"'
+  text='.findings[] | (if .status == "ok" then "✓" | good elif .status == "warn" then "!" | warn else "✗" | bad end)
+    + " " + (.name | pad(14) | value) + " " + .detail'
   if ((json)); then
     while IFS= read -r line; do warn "$line"; done < <(jq -r '.findings[] | select(.status == "warn") | "\(.name): \(.detail)"' <<<"$data")
   fi
   failures=$(jq '[.findings[] | select(.status == "fail")] | length' <<<"$data")
   if [ "$failures" -gt 0 ]; then
-    if ((json)); then envelope 1 "$data"; else jq -r "$text" <<<"$data"; fi
-    log "dangonix: doctor: $failures problem(s) in theme $theme"
+    if ((json)); then envelope 1 "$data"; else render "$data" "$text"; fi
+    ui_err 1 "doctor: $failures problem(s) in theme $theme"
     exit 1
   fi
   finish "$data" "$text"
@@ -850,7 +865,7 @@ cmd_version() {
     --arg nixpkgs "$(date -u -d "@$nixpkgs" +%F)" \
     '{version: $version, commit: $commit, dirty: $dirty,
       generations: {host: $host, home: $home}, nixpkgs: $nixpkgs}')
-  finish "$data" '"dangoNix \(.version)\(if .dirty then " (dirty tree)" else "" end)",
+  finish "$data" '"dangoNix \(.version | value)\(if .dirty then " (dirty tree)" else "" end)",
     "commit    \(.commit)",
     "host      generation \(.generations.host // "none")",
     "home      generation \(.generations.home // "none")",
@@ -867,7 +882,7 @@ cmd_history() {
     '{journal: $entries, generations: {host: $host, home: $home}}')
   finish "$data" '
     (if .journal == [] then "no transactions yet" else
-      (.journal[] | "\(.time)  \(([.command] + (.args // [])) | join(" "))  \(if .ok then "ok"
+      (.journal[] | (if .ok then "✓" | good else "✗" | bad end) + " " + "\(.time)  \(([.command] + (.args // [])) | join(" "))  \(if .ok then "ok"
         else "failed at \(.failedStep)\(if .recovered == false then ", not recovered" else "" end)" end)") end),
     "", "host generations: \([.generations.host[] | .generation] | map(tostring) | join(" "))",
     "home generations: \([.generations.home[] | .generation] | map(tostring) | join(" "))"'
@@ -892,7 +907,7 @@ cmd_check() {
   check_step() {
     local name=$1 line
     shift
-    say "== $name"
+    ui_step Checking "$name"
     if ! "$@" >"$check_log" 2>&1; then
       tail -n 40 "$check_log" >&2
       fail 1 "check: $name failed"
@@ -936,7 +951,7 @@ cmd_check() {
     ;;
   esac
   finish "$(jq -cn --arg mode "$mode" '{mode: $mode, steps: $ARGS.positional}' --args "${passed[@]}")" \
-    '"check: ok (\(.mode))"'
+    '("✓" | good) + " check: ok (\(.mode))"'
 }
 
 cmd_switch() {
@@ -968,7 +983,7 @@ cmd_switch() {
         ((home)) || continue
         current=$home_profile
       fi
-      out=$(nix eval --no-write-lock-file --raw "$("${side}_target").outPath") ||
+      out=$(ui_eval nix eval --no-write-lock-file --raw "$("${side}_target").outPath") ||
         fail 1 "cannot evaluate the $side"
       changed=true
       [ "$out" != "$(readlink -f "$current" 2>/dev/null || true)" ] || changed=false
@@ -1039,14 +1054,14 @@ cmd_update() {
   finish "$(jq -cn --argjson update "$update" --argjson held "$held" --argjson excluded "$excluded" --argjson changed "$changed" \
     --argjson builds "$tx_builds" \
     '{update: $update, held: $held, excluded: $excluded, changed: $changed, builds: $builds}')" \
-    '"updated: \(.changed | join(" ") | if . == "" then "nothing changed" else . end)",
+    '("✓" | good) + " updated: \(.changed | join(" ") | if . == "" then "nothing changed" else . end)",
      (if .builds == [] then empty else "built here: \(.builds | join(" "))" end),
      (if .held == [] then empty else "held: \(.held | join(" "))" end),
      (if .excluded == [] then empty else "excluded: \(.excluded | join(" "))" end)'
 }
 
 themes_json() {
-  nix eval --no-write-lock-file --json "$flake#lib.themes" --apply \
+  ui_eval nix eval --no-write-lock-file --json "$flake#lib.themes" --apply \
     'r: builtins.mapAttrs (_: p: { inherit (p) name description; }) r.themes'
 }
 
@@ -1184,7 +1199,7 @@ cmd_foundry_runtime() {
     ;;
   *) run_step "$verb" "$sudo" "$systemctl" "$verb" "$service" ;;
   esac
-  finish "$data" '"foundry \(.name): \($steps | map(.name) | join(", ")) done"'
+  finish "$data" '("✓" | good) + " foundry \(.name): \($steps | map(.name) | join(", ")) done"'
 }
 
 cmd_foundry_start() {
@@ -1345,7 +1360,7 @@ cmd_firmware() {
     "devices:",
     (.devices[] | "  \(.Name // "?")  \(.Version // "?")"),
     (if .updates == [] then "no updates" else
-      "updates:", (.updates[] | "  \(.Name // "?")  \(.Version // "?") -> \(.Releases[0].Version // "?")") end)'
+      "updates:", (.updates[] | "  \(.Name // "?")  \(.Version // "?") " + ("↑" | up) + " \(.Releases[0].Version // "?")") end)'
 }
 
 # cmd_firmware_update: fwupdmgr update; a firmware flash cannot be undone.
