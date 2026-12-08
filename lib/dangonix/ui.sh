@@ -21,6 +21,10 @@ ui_color=never
 # What a failed nix call wrote on stderr (see ui_build); $$ is the same in
 # a subshell, so $(ui_build …) and fail see one file.
 ui_nix_log=${TMPDIR:-/tmp}/dangonix-nix-$$.log
+# A build on a terminal shows nix-output-monitor's progress (ui_init, D1):
+# nom draws on fd 8, the real stderr, and nix's internal-json is kept here.
+ui_progress=0
+ui_nix_raw=${TMPDIR:-/tmp}/dangonix-nix-$$.json
 # The help: line of the next error, when a command knows one.
 fail_help=""
 
@@ -81,6 +85,13 @@ ui_init() {
   ui_mode ui_err 2
   ui_codes ui_o "$ui_out" 1
   ui_codes ui_e "$ui_err" 2
+  # Progress only on a TTY that gets styling: CLICOLOR_FORCE in a pipe has
+  # no TTY, NO_COLOR keeps it. fd 8 keeps the TTY before tx_begin points
+  # fd 2 at the log, so nom's frames never reach last.log.
+  if [ -t 2 ] && [ "$ui_err" != none ]; then
+    ui_progress=1
+    exec 8>&2
+  fi
   if [ "$ui_err" = none ]; then
     # nix and fwupdmgr read NO_COLOR, systemctl and journalctl SYSTEMD_COLORS.
     export DANGONIX_UI_NO_COLOR="${NO_COLOR:-}" NO_COLOR=1 SYSTEMD_COLORS=0
@@ -149,12 +160,28 @@ ui_hint() { printf '%shelp:%s %s%s%s\n' "${ui_e[cyan]}" "${ui_e[reset]}" "${ui_e
 ui_ask() { printf '%s?%s %s ' "${ui_e[yellow]}${ui_e[bold]}" "${ui_e[reset]}" "$1"; }
 
 # ui_build <nix command…>: run it with stderr shown as it comes and kept,
-# so a failure can point at the source (ui_err).
+# so a failure can point at the source (ui_err). With ui_progress, nix logs
+# internal-json, kept in $ui_nix_raw and drawn by nom on fd 8; the status is
+# nix's, not nom's. On a failure the text of nix's errors (level 0 msg,
+# without escape codes) goes to $ui_nix_log and to stderr (the log).
 ui_build() {
   local status=0
   : >"$ui_nix_log"
-  "$@" 2> >(tee "$ui_nix_log" >&2) || status=$?
-  wait "$!" 2>/dev/null || true
+  if ((ui_progress)); then
+    : >"$ui_nix_raw"
+    { "$@" --log-format internal-json -v; } 2> >(tee "$ui_nix_raw" | nom --json >&8 2>&8) || status=$?
+    wait "$!" 2>/dev/null || true
+    if ((status)); then
+      sed -n 's/^@nix //p' "$ui_nix_raw" |
+        jq -rR 'fromjson? | select(.action == "msg" and .level == 0) | .msg' |
+        sed 's/\x1b\[[0-9;]*m//g' >"$ui_nix_log" || true
+      cat "$ui_nix_log" >&2
+    fi
+    : >"$ui_nix_raw"
+  else
+    { "$@"; } 2> >(tee "$ui_nix_log" >&2) || status=$?
+    wait "$!" 2>/dev/null || true
+  fi
   ((status)) || : >"$ui_nix_log"
   return "$status"
 }

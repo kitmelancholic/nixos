@@ -17,9 +17,11 @@
 
 ## 2. Прогрес
 
-- [ ] 2.1 `default.nix`: `nix-output-monitor` у `runtimeInputs` (D4). `ui_init`: `ui_progress` і `exec 8>&2` (D1, D2). `ui_build`: з прогресом — `--log-format internal-json -v`, `tee` у `$ui_nix_raw`, `nom --json >&8`, статус nix із `PIPESTATUS`, при збою текст `msg` рівня 0 без escape — у `$ui_nix_log` і stderr (D3). Перевірка: `nix build .#dangonix` (shellcheck) проходить.
-- [ ] 2.2 Проба на зібраному пакеті з тимчасовим викликом `ui_build nix build --no-link <копія>#homeConfigurations.kit-<тема>.activationPackage` через `dangonix help`, на scratch-копії в `$TMPDIR` (`git stash create`, потім `git archive <rev> | tar -x -C …`): під `script` без `CLAUDECODE` — є вивід nom; з `CLAUDECODE=1` — nom немає, 0 `\e`; з навмисною помилкою в `home/dangonix.nix` — форма eval з `home/dangonix.nix:L:C` і `^^^`, у stderr є рядок `error:` nix. Копію й тимчасовий виклик прибрати. Перевірка: висновок під таском.
-- [ ] 2.3 Закомітити: `feat(cli-build-progress): show nix-output-monitor while building on a terminal`.
+- [x] 2.1 `default.nix`: `nix-output-monitor` у `runtimeInputs` (D4). `ui_init`: `ui_progress` і `exec 8>&2` (D1, D2). `ui_build`: з прогресом — `--log-format internal-json -v`, `tee` у `$ui_nix_raw`, `nom --json >&8`, статус nix із `PIPESTATUS`, при збою текст `msg` рівня 0 без escape — у `$ui_nix_log` і stderr (D3). Перевірка: `nix build .#dangonix` (shellcheck) проходить.
+  - `nix build .#dangonix` (shellcheck) проходить. Статус nix береться без `PIPESTATUS`: stderr nix іде в process substitution (`2> >(tee … | nom …)`), як у старому `ui_build`, тож `$?` — це статус nix, а не nom.
+- [x] 2.2 Проба на зібраному пакеті з тимчасовим викликом `ui_build nix build --no-link <копія>#homeConfigurations.kit-<тема>.activationPackage` через `dangonix help`, на scratch-копії в `$TMPDIR` (`git stash create`, потім `git archive <rev> | tar -x -C …`): під `script` без `CLAUDECODE` — є вивід nom; з `CLAUDECODE=1` — nom немає, 0 `\e`; з навмисною помилкою в `home/dangonix.nix` — форма eval з `home/dangonix.nix:L:C` і `^^^`, у stderr є рядок `error:` nix. Копію й тимчасовий виклик прибрати. Перевірка: висновок під таском.
+  - TTY без `CLAUDECODE`: кадри nom (`Dependency Graph`, `∑ … Finished`), `EXIT=0`. `CLAUDECODE=1` під `script`: nom немає, 0 `\e`. Помилка `++ probeTypo` у `home/dangonix.nix` з прогресом і `exec 2> >(tee log)`, як у `tx_begin`: на stderr `error: undefined variable` і `--> home/dangonix.nix:22:43`, `^^^^^^^^^`, `help: dangonix check --fast`; у лозі є рядок nix `error:`, кадрів nom немає (escape-коди лише від форми `ui_err`, як і до зміни). Знахідка: у bash 5.3 `$!` не задається, коли `2> >(…)` стоїть на зовнішній команді, тож `wait "$!"` падав (`set -u`); обидві гілки `ui_build` тепер `{ "$@"; } 2> >(…)`. Копію й тимчасовий виклик прибрано.
+- [x] 2.3 Закомітити: `feat(cli-build-progress): show nix-output-monitor while building on a terminal`.
 
 ## 3. Рамка підсумку
 

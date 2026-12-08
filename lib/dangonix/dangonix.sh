@@ -523,7 +523,7 @@ on_exit() {
   if ((tx_open)); then
     restore_files || log "dangonix: restore by hand: ${manual[*]}"
   fi
-  rm -f "$ui_nix_log"
+  rm -f "$ui_nix_log" "$ui_nix_raw"
   if [ -n "$snapshot_dir" ] && ! ((keep_snapshot)); then
     rm -rf "$snapshot_dir"
   fi

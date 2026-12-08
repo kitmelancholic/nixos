@@ -87,6 +87,7 @@ let
       gnugrep
       jq
       nix
+      nix-output-monitor
       nvd
       procps
       systemd
