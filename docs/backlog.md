@@ -59,7 +59,7 @@
 - Check 4 / бінди: cheatsheet `keys.json`, `dangonix keys`, SUPER+F1 з design не існують.
 - Check 7 / дозволи агентів: design — лише два allow, «усе інше без правила»; check `commands` вимагає ask/prompt-правило на кожну команду з `agent = ask`.
 - `dangonix check`: design — завжди лінт доків і комітів; код — доки й shellcheck (коміти лінтує CI); режиму `--docs` у design немає.
-- Вивід CLI: design — українська мова; код — текст англійський (зміна `cli-ukrainian`).
+- Вивід CLI ближче до макетів артефакту «Вигляд dangonix» (2026-10-20), текст англійський (рішення GM 2026-12-08): золоті зразки `tests/output/` і check `cli-look`, рамка `╭ │ ╰`, рядок «зроблено» з часом після кроку, шапка status, `●/○` у `theme`, кілька підказок у відмові, `check` іде далі після збою з підсумком (зміна `cli-mockup-look`).
 - Команди з design, яких немає в коді: `rollback`, `clean`, `security`, `keys`, `clipboard`, `pkg *`, `power`, `net *`, `fingerprint *`, `backup *`, `foundry share`, `foundry add --copy-from`; немає класу «проста мутація» (більшість — «Цілі колишньої кампанії II»).
 - `--metered-ok` розбирається, але ні на що не впливає; exit 4 «лімітне з'єднання» не реалізовано.
 - `state.json`: поля `fingerprint` з design у коді немає.
