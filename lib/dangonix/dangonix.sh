@@ -27,6 +27,8 @@ command_name=""
 effect="read"
 reversible=true
 steps='[]'
+# What the text of a finished mutation shows besides its steps (finish).
+result='{"sides":[]}'
 failed_step=null
 recovered=null
 warnings=()
@@ -45,6 +47,7 @@ tx_builds='[]' # the packages step_builds found no binary cache has
 snapshot_dir="" keep_snapshot=0
 host_before="" home_before="" built_host="" built_home=""
 host_activated=0 home_activated=0
+host_gen_before=null home_gen_before=null # generation numbers (step_snapshot)
 step_status="" step_error=""
 manual=()
 zip_path="" zip_file="" zip_store=""
@@ -91,15 +94,17 @@ envelope() {
 
 # render <data> <jq filter>: the text of a result, with the jq prelude of ui.sh.
 render() {
-  jq -r --argjson steps "$steps" --argjson ui "$ui_jq" --arg command "$command_name" "$ui_jq_defs $2" <<<"$1"
+  jq -r --argjson steps "$steps" --argjson result "$result" --argjson ui "$ui_jq" \
+    --arg command "$command_name" "$ui_jq_defs $2" <<<"$1"
 }
 
 # finish <data> <jq filter>: print the result and exit 0. The filter renders
-# the data as text; it also sees $steps.
+# the data as text; it also sees $steps and $result (result_sides).
 finish() {
   if ((json)); then
     envelope 0 "$1"
   else
+    result=$(result_sides)
     render "$1" "$2"
   fi
   exit 0
@@ -172,10 +177,15 @@ run_step() {
   fi
 }
 
-# steps_text: the jq filter that renders a finished mutation.
+# steps_text: the jq filter that renders a finished mutation: the command,
+# its steps, then for each side in $result.sides its generations and the
+# commands that undo it. With colors on stdout each line has a left bar.
 steps_text='(("✓" | good) + " " + ($command | value)
     + (if (.from? // null) != null and (.to? // null) != null then ": \(.from) -> \(.to)" else "" end)),
-  "  " + ($steps | map(if .status == "skipped" then ("– " + .name | dim) else ("✓" | good) + " " + .name end) | join("  "))'
+  "  " + ($steps | map(if .status == "skipped" then ("– " + .name | dim) else ("✓" | good) + " " + .name end) | join("  ")),
+  ($result.sides[] | ("  " + .side + "  " + ("generation" | dim) + " \(.before) → \(.after)"),
+    ("  " + ("undo:" | dim)), (.undo[] | "    " + cmd))
+  | bar'
 
 # enter_scope: unless DANGONIX_SCOPE is set, re-run this command line in its
 # own user scope (dangonix-<pid>), so the transaction leaves the caller's
@@ -474,19 +484,55 @@ restore_files() {
   done
 }
 
+# undo_commands <side>: the commands that put back the generation of host or
+# home from before the transaction, one per line: what recover leaves in
+# manual and what the result of a mutation shows under undo:.
+undo_commands() {
+  case $1 in
+  host)
+    printf '%s\n' "sudo nix-env -p $host_profile --set $host_before" \
+      "sudo $host_before/bin/switch-to-configuration switch"
+    ;;
+  home)
+    printf '%s\n' "nix-env --profile $home_profile --set $home_before" \
+      "$home_before/activate --driver-version 1"
+    ;;
+  esac
+}
+
+# result_sides: {sides: [{side, before, after, undo}]}, the sides this run
+# activated whose generation changed and had one before (else there is
+# nothing to undo), with undo_commands.
+result_sides() {
+  local sides='[]' side activated before after undo=()
+  for side in host home; do
+    if [ "$side" = host ]; then
+      activated=$host_activated before=$host_gen_before after=$(current_generation "$host_profile")
+    else
+      activated=$home_activated before=$home_gen_before after=$(current_generation "$home_profile")
+    fi
+    ((activated)) && [ "$before" != null ] && [ "$before" != "$after" ] || continue
+    mapfile -t undo < <(undo_commands "$side")
+    sides=$(jq -c --arg side "$side" --argjson before "$before" --argjson after "$after" \
+      '. + [{side: $side, before: $before, after: $after, undo: $ARGS.positional}]' \
+      --args "${undo[@]}" <<<"$sides")
+  done
+  jq -cn --argjson sides "$sides" '{sides: $sides}'
+}
+
 # recover: undo a failed transaction: the files, then (best effort) the host
 # and home generations it replaced. Fails when something is left to do by
 # hand, listed in manual.
 recover() {
-  local ok=0
+  local ok=0 undo=()
   restore_files || ok=1
   if ((host_activated)); then
     ui_step Reverting "host $(ui_path "$host_before")"
     if ! { "$sudo" "$nix_env" -p "$host_profile" --set "$host_before" &&
       "$sudo" "$host_before/bin/switch-to-configuration" switch; } >&2; then
       ok=1
-      manual+=("sudo nix-env -p $host_profile --set $host_before"
-        "sudo $host_before/bin/switch-to-configuration switch")
+      mapfile -t undo < <(undo_commands host)
+      manual+=("${undo[@]}")
     fi
   fi
   if ((home_activated)); then
@@ -510,8 +556,8 @@ recover() {
       if ! { "$nix_env" --profile "$home_profile" --set "$home_before" &&
         "$home_before/activate" --driver-version 1; } >&2; then
         ok=1
-        manual+=("nix-env --profile $home_profile --set $home_before"
-          "$home_before/activate --driver-version 1")
+        mapfile -t undo < <(undo_commands home)
+        manual+=("${undo[@]}")
       fi
     fi
   fi
@@ -534,6 +580,8 @@ step_snapshot() {
     cp "$state_file" "$lock_file" "$snapshot_dir/" || return 1
   host_before=$(readlink -f /run/current-system || true)
   [ ! -e "$home_profile" ] || home_before=$(readlink -f "$home_profile")
+  host_gen_before=$(current_generation "$host_profile")
+  home_gen_before=$(current_generation "$home_profile")
   tx_open=1
   echo "snapshot: state.json $(sha256sum <"$state_file" | cut -d ' ' -f 1)," \
     "flake.lock $(sha256sum <"$lock_file" | cut -d ' ' -f 1)"

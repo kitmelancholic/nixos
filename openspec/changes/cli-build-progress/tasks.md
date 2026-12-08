@@ -25,9 +25,12 @@
 
 ## 3. Рамка підсумку
 
-- [ ] 3.1 `undo_commands <side>` (команди повернення боку, D5) — і `recover` бере їх звідти, текст `manual` байт-у-байт той самий. Перевірка: `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
-- [ ] 3.2 `steps_text` і `finish`: `$result` із `sides` (generation до й після, `undo`), рядки generations і `undo:`, смуга `│ ` лише при `ui_out = color` (D5). Перевірка: рендер `steps_text` у копії скрипта з `sides` для home `41 → 42`: TTY — кожен рядок з `│`, рядок `home  generation 41 → 42`, `undo:` і дві команди; пайп і `CLAUDECODE=1` під `script` — ті самі рядки без `│` і 0 `\e`; `--json` реального `--dry theme <id>` дорівнює base.
-- [ ] 3.3 `nix build .#checks.x86_64-linux.cli-plain` проходить. Закомітити: `feat(cli-build-progress): frame the result of a mutation`.
+- [x] 3.1 `undo_commands <side>` (команди повернення боку, D5) — і `recover` бере їх звідти, текст `manual` байт-у-байт той самий. Перевірка: `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
+  - `check: ok (--vm)` на коді 3.1. `recover` бере команди з `undo_commands host|home` (`mapfile`), текст той самий.
+- [x] 3.2 `steps_text` і `finish`: `$result` із `sides` (generation до й після, `undo`), рядки generations і `undo:`, смуга `│ ` лише при `ui_out = color` (D5). Перевірка: рендер `steps_text` у копії скрипта з `sides` для home `41 → 42`: TTY — кожен рядок з `│`, рядок `home  generation 41 → 42`, `undo:` і дві команди; пайп і `CLAUDECODE=1` під `script` — ті самі рядки без `│` і 0 `\e`; `--json` реального `--dry theme <id>` дорівнює base.
+  - Копія скрипта, у `cmd_version` профіль `home-manager-42-link`, `home_gen_before=41`, `home_activated=1` і `finish` (через `result_sides`). TTY: 6 рядків, кожен з `│ ` (dim), `home  generation 41 → 42`, `undo:` і дві команди. Пайп, `CLAUDECODE=1` під `script` і `NO_COLOR` на TTY: ті самі рядки без `│`; пайп і агент — 0 `\e`. `--json --dry theme caelestia|noctalia` байт-у-байт як у base `96f1ec7`. Бік без generation до транзакції (перша активація home) рядків не має: відкочувати нема до чого.
+- [x] 3.3 `nix build .#checks.x86_64-linux.cli-plain` проходить. Закомітити: `feat(cli-build-progress): frame the result of a mutation`.
+  - `cli-plain` проходить; `check: ok (--fast)`.
 
 ## 4. Інтеграція
 

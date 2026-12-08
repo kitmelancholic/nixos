@@ -106,11 +106,11 @@ ui_init() {
   ui_jq=$(jq -cn --arg green "${ui_o[green]}" --arg yellow "${ui_o[yellow]}" --arg red "${ui_o[red]}" \
     --arg cyan "${ui_o[cyan]}" --arg blue "${ui_o[blue]}" --arg dim "${ui_o[dim]}" \
     --arg bold "${ui_o[bold]}" --arg inv "${ui_o[inv]}" --arg reset "${ui_o[reset]}" \
-    --arg osc "${ui_o[osc]}" --arg st "${ui_o[st]}" --arg host "${HOSTNAME:-}" --argjson verbs "$verbs" \
+    --arg osc "${ui_o[osc]}" --arg st "${ui_o[st]}" --arg host "${HOSTNAME:-}" --arg out "$ui_out" --argjson verbs "$verbs" \
     '$ARGS.named')
 }
 # shellcheck disable=SC2034  # read in dangonix.sh
-ui_jq='{"green":"","yellow":"","red":"","cyan":"","blue":"","dim":"","bold":"","inv":"","reset":"","osc":"","st":"","host":"","verbs":{}}'
+ui_jq='{"green":"","yellow":"","red":"","cyan":"","blue":"","dim":"","bold":"","inv":"","reset":"","osc":"","st":"","host":"","out":"none","verbs":{}}'
 
 # The jq prelude of every text a command renders on stdout ($ui: ui_jq).
 # shellcheck disable=SC2034  # used by render in dangonix.sh
@@ -130,6 +130,8 @@ ui_jq_defs='
   def link: if $ui.osc == "" then . else $ui.osc + "file://" + $ui.host + . + $ui.st + . + $ui.osc + $ui.st end;
   def verb: $ui.verbs[.] // .;
   def badge: if $ui.inv == "" then "DRY" | value else $ui.inv + $ui.yellow + $ui.bold + " DRY " + $ui.reset end;
+  # The left bar of a framed result: only with colors on stdout.
+  def bar: if $ui.out == "color" then ("│ " | dim) + . else . end;
   def detail: if .name | startswith("activate-") then (.name | ltrimstr("activate-")) + ": " + .detail else .detail end;
   '
 
