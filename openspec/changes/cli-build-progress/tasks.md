@@ -34,10 +34,14 @@
 
 ## 4. Інтеграція
 
-- [ ] 4.1 drvPath на `$base` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): toplevel хоста однаковий; `kit-noctalia` і `kit-caelestia` різні, а списки drvPath `config.home.packages` відрізняються лише пакетом `dangonix`. Перевірка: висновок під таском.
-- [ ] 4.2 `openspec validate --all --strict --no-interactive` → усе valid.
-- [ ] 4.3 `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
-- [ ] 4.4 Повний `dangonix check 2>&1 | tail -n 40` → `check: ok (--full)`.
+- [x] 4.1 drvPath на `$base` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): toplevel хоста однаковий; `kit-noctalia` і `kit-caelestia` різні, а списки drvPath `config.home.packages` відрізняються лише пакетом `dangonix`. Перевірка: висновок під таском.
+  - base `96f1ec7`, HEAD `b74d144`: toplevel хоста однаковий; `kit-noctalia` і `kit-caelestia` різні; у списках `home.packages` обох змінився лише `dangonix.drv`.
+- [x] 4.2 `openspec validate --all --strict --no-interactive` → усе valid.
+  - 6 passed, 0 failed.
+- [x] 4.3 `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
+  - `check: ok (--vm)` на коді `b74d144`.
+- [x] 4.4 Повний `dangonix check 2>&1 | tail -n 40` → `check: ok (--full)`.
+  - `check: ok (--full)`.
 
 ## Workflow follow-up
 
