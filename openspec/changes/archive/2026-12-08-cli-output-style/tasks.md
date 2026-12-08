@@ -42,10 +42,14 @@
 
 ## 5. Інтеграція
 
-- [ ] 5.1 drvPath на `$base` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): `nixosConfigurations.nixos.config.system.build.toplevel` однаковий; `homeConfigurations.kit-noctalia.activationPackage` і `kit-caelestia` різні, а списки drvPath `config.home.packages` відрізняються лише пакетом `dangonix`. Перевірка: висновок під таском.
-- [ ] 5.2 `openspec validate --all --strict --no-interactive` → усе valid.
-- [ ] 5.3 `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
-- [ ] 5.4 Повний `dangonix check 2>&1 | tail -n 40` → `check: ok (--full)`.
+- [x] 5.1 drvPath на `$base` і HEAD (`nix eval --raw "git+file://$PWD?rev=<rev>#<attr>.drvPath"`): `nixosConfigurations.nixos.config.system.build.toplevel` однаковий; `homeConfigurations.kit-noctalia.activationPackage` і `kit-caelestia` різні, а списки drvPath `config.home.packages` відрізняються лише пакетом `dangonix`. Перевірка: висновок під таском.
+  - `c07796d` → `e08091e`: toplevel `hgj3zh00…-nixos-system-nixos-26.05.20261205.3c1b4ae.drv` однаковий; `kit-noctalia` `v21hgz76…` → `c5xqmpwa…`, `kit-caelestia` `pwz0216f…` → `v96q7a2m…`; `home.packages` (82 і 85 drvPath) відрізняються лише `dangonix.drv` (`mvx2mrnz…` → `y8igfhhf…`).
+- [x] 5.2 `openspec validate --all --strict --no-interactive` → усе valid.
+  - 6 passed, 0 failed.
+- [x] 5.3 `dangonix check --vm 2>&1 | tail -n 40` → `check: ok (--vm)`.
+  - `check: ok (--vm)`. VM-тест коду 3 не проходить (лише відновлений збій, exit 1), тому форму коду 3 перевірено прямим викликом `ui_err 3` з модуля: `✗ …`, `the system is half-way · exit 3`, `recovery failed, finish by hand:`, команди з 1, `log:`, `help: dangonix history`.
+- [x] 5.4 Повний `dangonix check 2>&1 | tail -n 40` → `check: ok (--full)`.
+  - `check: ok (--full)`.
 
 ## Workflow follow-up
 

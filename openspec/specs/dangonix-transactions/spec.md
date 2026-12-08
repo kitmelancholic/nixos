@@ -81,7 +81,7 @@ A transaction that took the lock SHALL append one JSON line to `~/.local/state/d
 - **THEN** the transaction fails at step `journal` with `<command>: cannot write the journal <path>` and is recovered
 
 ### Requirement: An irreversible step needs a confirmation
-Before a transaction with an irreversible step runs (`foundry import`, the ZIP import inside `foundry add` and `foundry upgrade`, `firmware update`), it SHALL ask `dangonix: <what> is irreversible. Go on? [y/N]` on a TTY, or need `--yes` without one. Any answer but `y` or `yes` SHALL exit 4 before any step. Planning a ZIP import without a TTY and without `--yes`, also under `--dry`, SHALL warn `the import is irreversible: without a TTY it needs --yes`.
+Before a transaction with an irreversible step runs (`foundry import`, the ZIP import inside `foundry add` and `foundry upgrade`, `firmware update`), it SHALL ask `? <what> is irreversible. Go on? [y/N]` on a TTY, or need `--yes` without one. Any answer but `y` or `yes` SHALL exit 4 before any step. Planning a ZIP import without a TTY and without `--yes`, also under `--dry`, SHALL warn `the import is irreversible: without a TTY it needs --yes`.
 
 #### Scenario: No TTY and no --yes
 - **WHEN** an agent runs `dangonix foundry import <zip>` without a TTY and without `--yes`
