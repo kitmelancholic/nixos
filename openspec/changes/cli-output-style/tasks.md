@@ -15,8 +15,9 @@
 
 ## 2. `ui.sh`
 
-- [ ] 2.1 Створити `lib/dangonix/ui.sh`: `ui_init` (D2), `ui_step`, `ui_ok`, `ui_warn`, `ui_hint`, `ui_ask`, `ui_err` (D5), `ui_path`, `ui_verb` (D4), `ui_jq` (D3), експорт для дочірніх (D7); `git add`. `default.nix` склеює `ui.sh` перед `dangonix.sh` (D1). Перевірка: `nix build .#dangonix` (shellcheck пакета) проходить.
-- [ ] 2.2 Проба режимів на зібраному пакеті з тимчасовим викликом `ui_*` через `dangonix help`: пайп, `--json`, `CLAUDECODE=1` і `DANGONIX_AGENT=1` під `script`, `TERM=dumb` під `script` → 0 байтів `\e`; `script` без змінних → є `\e[3`; `NO_COLOR=1` під `script` → є `\e[1m`, немає `\e[3`/`\e[9`; `CLICOLOR_FORCE=1 … | cat` → є `\e`. Перевірка: висновок під таском.
+- [x] 2.1 Створити `lib/dangonix/ui.sh`: `ui_init` (D2), `ui_step`, `ui_ok`, `ui_warn`, `ui_hint`, `ui_ask`, `ui_err` (D5), `ui_path`, `ui_verb` (D4), `ui_jq` (D3), експорт для дочірніх (D7); `git add`. `default.nix` склеює `ui.sh` перед `dangonix.sh` (D1). Перевірка: `nix build .#dangonix` (shellcheck пакета) проходить.
+- [x] 2.2 Проба режимів на зібраному пакеті з тимчасовим викликом `ui_*` через `dangonix help`: пайп, `--json`, `CLAUDECODE=1` і `DANGONIX_AGENT=1` під `script`, `TERM=dumb` під `script` → 0 байтів `\e`; `script` без змінних → є `\e[3`; `NO_COLOR=1` під `script` → є `\e[1m`, немає `\e[3`/`\e[9`; `CLICOLOR_FORCE=1 … | cat` → є `\e`. Перевірка: висновок під таском.
+  - Зібраний пакет, копія з `ui_warn`/`ui_step`/кодами stdout після `ui_init`, `TERM=xterm-256color`, без `CLAUDECODE` середовища агента: пайп, `--json`, `CLAUDECODE=1`, `DANGONIX_AGENT=1 CLICOLOR_FORCE=1`, `TERM=dumb` → 0 рядків з escape; TTY → 3 з кольором; `NO_COLOR=1` → 3 з жирним, 0 кольорів; `CLICOLOR_FORCE=1 | cat` → 3, `CLICOLOR_FORCE=0` → 0; stdout TTY + stderr у пайп → stderr без escape.
 - [ ] 2.3 Закомітити: `feat(cli-output-style): add ui.sh with the styling rules`.
 
 ## 3. Вивід команд

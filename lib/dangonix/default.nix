@@ -98,6 +98,8 @@ let
     text = ''
       DANGONIX_CONFIG=${config}
     ''
+    # ui.sh first: the look, the only escape codes (design 5, "Вивід").
+    + builtins.readFile ./ui.sh
     + builtins.readFile ./dangonix.sh;
   };
 

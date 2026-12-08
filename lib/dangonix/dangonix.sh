@@ -1386,6 +1386,8 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
+ui_init
+
 # `<command> ... --help` is `help <command> ...`.
 for arg; do
   if [ "$arg" = --help ] || [ "$arg" = -h ]; then
