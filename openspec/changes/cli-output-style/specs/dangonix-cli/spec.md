@@ -59,11 +59,11 @@ A status row SHALL be a label, a value and a state; a running step SHALL be its 
 - **THEN** the result shows `– activate-host` and `✓` for the other steps
 
 ### Requirement: An error says what state the system is in
-An error on stderr SHALL be the line `✗ <message>`, then a line saying the state of the system with the exit code: `nothing changed` for 2 and 4 and before a transaction's snapshot, `the system is as before` for a recovered failure, `recovery failed, finish by hand:` for 3 followed by the commands of `data.manual` numbered; then the log path when there is one, and `help: <command>` when a command fixes or explains it.
+An error on stderr SHALL be the line `✗ <message>`, then a line saying the state of the system with the exit code: `nothing changed` for 2 and 4 and before a transaction's snapshot, `the system is as before` for a recovered failure, `the system is half-way` for 3; for 3 the next line SHALL be `recovery failed, finish by hand:` followed by the commands of `data.manual` numbered; then the log path when there is one, and `help: <command>` when a command fixes or explains it.
 
 #### Scenario: A failed recovery
 - **WHEN** `dangonix switch` fails at `activate-home` and re-activating the previous home fails
-- **THEN** stderr has `✗ switch: …`, a line with `recovery failed, finish by hand:` and `exit 3`, the commands numbered from 1, the log path and `help: dangonix history`
+- **THEN** stderr has `✗ switch: …`, a line `the system is half-way · exit 3`, then a line `recovery failed, finish by hand:`, the commands numbered from 1, the log path and `help: dangonix history`
 
 #### Scenario: Refused before any change
 - **WHEN** a mutation starts while another run holds the lock

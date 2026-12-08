@@ -160,6 +160,7 @@
         src = self;
         inherit (repoApps) staticCheckCommand;
         host = nixosConfiguration;
+        dangonix = dangonix.package;
       };
     in
     {

@@ -9,6 +9,8 @@
   homeConfigurations,
   username,
   host,
+  # the dangonix package, for cli-plain
+  dangonix,
 }:
 
 let
@@ -415,6 +417,259 @@ let
       touch $out
     '';
 
+  # cli-plain (design 5, "Вивід"): every row of the command table, against a
+  # fixture checkout and stubs, writes no escape byte in a pipe, with --json
+  # or for an agent on a TTY; with CLICOLOR_FORCE=1 in a pipe some does.
+  # Exit codes are not checked: errors must be plain too.
+  cliPlain =
+    let
+      zip = "../FoundryVTT-Linux-14.361.zip";
+      # The arguments after the global flags; mutations get --dry.
+      invocations = {
+        status = [ "status" ];
+        doctor = [ "doctor" ];
+        help = [
+          "help"
+          "theme"
+        ];
+        commands = [ "commands" ];
+        version = [ "version" ];
+        history = [ "history" ];
+        check = [
+          "check"
+          "--fast"
+        ];
+        switch = [ "switch" ];
+        update = [ "update" ];
+        theme = [ "theme" ];
+        theme-set = [
+          "theme"
+          "beta"
+        ];
+        foundry-list = [
+          "foundry"
+          "list"
+        ];
+        foundry-status = [
+          "foundry"
+          "status"
+        ];
+        foundry-logs = [
+          "foundry"
+          "logs"
+        ];
+        foundry-start = [
+          "foundry"
+          "start"
+        ];
+        foundry-stop = [
+          "foundry"
+          "stop"
+        ];
+        foundry-restart = [
+          "foundry"
+          "restart"
+        ];
+        foundry-open = [
+          "foundry"
+          "open"
+        ];
+        foundry-import = [
+          "foundry"
+          "import"
+          zip
+        ];
+        foundry-upgrade = [
+          "foundry"
+          "upgrade"
+          zip
+        ];
+        foundry-add = [
+          "foundry"
+          "add"
+          "second"
+          zip
+          "--port"
+          "30001"
+        ];
+        foundry-remove = [
+          "foundry"
+          "remove"
+          "main"
+        ];
+        firmware = [
+          "firmware"
+          "--refresh"
+        ];
+        firmware-update = [
+          "firmware"
+          "update"
+        ];
+      };
+      missing = lib.filter (row: !(invocations ? ${row.id})) commandRows;
+      calls = lib.concatMapStrings (
+        row:
+        "run ${row.id} ${
+          lib.escapeShellArgs (lib.optional (row.effect != "read") "--dry" ++ invocations.${row.id})
+        }\n"
+      ) commandRows;
+      # An evaluation error in the form nix prints it, at the fixture's flake.nix.
+      evalError = pkgs.writeText "nix-eval-error" ''
+        error:
+               … while evaluating the attribute 'outPath'
+                 at /nix/store/00000000000000000000000000000000-source/flake.nix:3:5:
+                    2|   outputs = _: {
+                    3|     lib = missing;
+                     |     ^
+                    4|   };
+
+               error: undefined variable 'missing'
+               at /nix/store/00000000000000000000000000000000-source/flake.nix:3:11:
+                    2|   outputs = _: {
+                    3|     lib = missing;
+                     |           ^
+                    4|   };
+      '';
+      stubs = pkgs.symlinkJoin {
+        name = "cli-plain-stubs";
+        paths = [
+          (pkgs.writeShellScriptBin "nix" ''
+            case "$*" in
+            *'#lib.themes'*)
+              echo '{"alpha":{"name":"Alpha","description":"the first"},"beta":{"name":"Beta","description":"the second"}}'
+              ;;
+            *)
+              cat ${evalError} >&2
+              exit 1
+              ;;
+            esac
+          '')
+          (pkgs.writeShellScriptBin "systemctl" ''
+            case "$*" in
+            *is-active*)
+              [[ "$*" == *--quiet* ]] || echo inactive
+              exit 3
+              ;;
+            esac
+          '')
+          (pkgs.writeShellScriptBin "journalctl" ''
+            case "$*" in
+            *json*) echo '{"__REALTIME_TIMESTAMP":"1700000000000000","MESSAGE":"started"}' ;;
+            *) echo 'Nov 14 22:13:20 nixos foundryvtt[1]: started' ;;
+            esac
+          '')
+          (pkgs.writeShellScriptBin "dconf" "echo \"'prefer-dark'\"")
+          (pkgs.writeShellScriptBin "fwupdmgr" ''
+            case "$1" in
+            get-devices) echo '{"Devices":[{"Name":"System Firmware","Version":"1.0"}]}' ;;
+            get-updates) echo '{"Devices":[{"Name":"System Firmware","Version":"1.0","Releases":[{"Version":"1.1"}]}]}' ;;
+            *) echo "fwupdmgr $1: done" ;;
+            esac
+          '')
+          (pkgs.writeShellScriptBin "systemd-run" "exit 1")
+        ];
+      };
+      fixtureFlake = pkgs.writeText "flake.nix" ''
+        {
+          outputs = _: {
+            lib = missing;
+          };
+        }
+      '';
+      fixtureState = pkgs.writeText "state.json" (
+        builtins.toJSON {
+          theme = "alpha";
+          foundry.instances.main = {
+            version = "14.0.0+361";
+            port = 30000;
+          };
+        }
+      );
+      fixtureLock = pkgs.writeText "flake.lock" (
+        builtins.toJSON {
+          nodes = {
+            root.inputs = {
+              nixpkgs = "nixpkgs";
+              hyprland = "hyprland";
+            };
+            nixpkgs.locked.rev = "a";
+            hyprland.locked.rev = "b";
+          };
+          root = "root";
+          version = 7;
+        }
+      );
+    in
+    assert lib.assertMsg (missing == [ ]) (
+      lib.concatMapStringsSep "; " (row: "${row.id}: no invocation in cli-plain") missing
+    );
+    pkgs.runCommand "cli-plain-check"
+      {
+        nativeBuildInputs = with pkgs; [
+          git
+          gnugrep
+          util-linux
+        ];
+      }
+      ''
+        unset CLAUDECODE DANGONIX_AGENT NO_COLOR CLICOLOR_FORCE
+        export HOME=$PWD/home TERM=xterm-256color SHELL=${pkgs.runtimeShell}
+        mkdir -p "$HOME/.config/dangonix" fixture/lib/dangonix
+        echo alpha > "$HOME/.config/dangonix/theme-id"
+        : > FoundryVTT-Linux-14.361.zip
+
+        # The package's script with the stubs first in PATH (line 6).
+        sed '6s|^export PATH="|export PATH="${stubs}/bin:|' ${dangonix}/bin/dangonix > dangonix
+        grep -q '^export PATH="${stubs}/bin:' dangonix || {
+          echo "cli-plain: line 6 of the dangonix script is not its PATH"
+          exit 1
+        }
+        chmod +x dangonix
+        dangonix=$PWD/dangonix
+
+        cd fixture
+        cp ${fixtureFlake} flake.nix
+        cp ${fixtureState} state.json
+        cp ${fixtureLock} flake.lock
+        cp ${src}/lib/dangonix/commands.nix lib/dangonix/commands.nix
+        git init -q
+        git add .
+        git -c user.name=cli-plain -c user.email=cli-plain@localhost commit -qm fixture
+
+        failed=0 forced=0
+        # check <id> <mode> <command line>: its output has no escape byte.
+        check() {
+          local lines
+          lines=$(grep -c $'\e' out || true)
+          if [ "$lines" != 0 ]; then
+            echo "cli-plain: $1 ($3) in $2: $lines lines with an escape byte:"
+            grep $'\e' out | head -n 3 | cat -v
+            failed=1
+          fi
+        }
+        # run <id> <args…>: the command in the three modes, and forced.
+        run() {
+          local id=$1 line
+          shift
+          line="dangonix $*"
+          timeout 60 "$dangonix" "$@" </dev/null 2>&1 | cat > out || true
+          check "$id" pipe "$line"
+          timeout 60 "$dangonix" --json "$@" </dev/null 2>&1 | cat > out || true
+          check "$id" --json "$line"
+          CLAUDECODE=1 timeout 60 script -qec "$(printf '%q ' "$dangonix" "$@")" /dev/null </dev/null > out || true
+          check "$id" "CLAUDECODE=1 on a TTY" "$line"
+          CLICOLOR_FORCE=1 timeout 60 "$dangonix" "$@" </dev/null 2>&1 | cat > out || true
+          forced=$((forced + $(grep -c $'\e' out || true)))
+        }
+        ${calls}
+        if [ "$forced" = 0 ]; then
+          echo "cli-plain: no command wrote an escape byte with CLICOLOR_FORCE=1: the check sees nothing"
+          failed=1
+        fi
+        [ "$failed" = 0 ]
+        touch $out
+      '';
+
   hyprlandCheck =
     id:
     let
@@ -520,6 +775,7 @@ in
     ;
   binds-fixture = bindsFixture;
   lua-escaping = luaEscaping;
+  cli-plain = cliPlain;
   host = host.config.system.build.toplevel;
 }
 // lib.mergeAttrsList (

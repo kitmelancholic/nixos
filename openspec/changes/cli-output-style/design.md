@@ -81,8 +81,9 @@ journal→Recording; відновлення — Restoring (файли), Revertin
 ### D5. Форма помилки
 `✗ <message>` (red bold) → рядок стану (dim) з `· exit <code>` (bold):
 `nothing changed` (2, 4, або `recovered` null), `the system is as before`
-(1 з `recovered` true), `recovery failed, finish by hand:` (3) і далі
-`manual` з номерами (cyan) → `log: <path>` → `help: <cmd>`, де він є: 3 →
+(1 з `recovered` true), `the system is half-way` (3) → для 3 окремий
+рядок `recovery failed, finish by hand:` і далі `manual` з номерами (cyan),
+як у зразку, погодженому 2026-12-08 → `log: <path>` → `help: <cmd>`, де він є: 3 →
 `dangonix history`; eval → `dangonix check --fast`. Текст `message` у
 заголовку — той, що й у `data.error`, без хвоста `; recovery failed, …` і
 `(log: …)`, які стоять окремими рядками. Повідомлення `usage` лишаються з

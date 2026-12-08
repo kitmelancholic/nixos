@@ -34,9 +34,11 @@
 
 ## 4. Check і документи
 
-- [ ] 4.1 Check `cli-plain` у `lib/checks.nix` (D8): заглушки, fixture-checkout, таблиця `invocations` на кожен id, три режими без `\e`, контроль `CLICOLOR_FORCE=1`, помилка `<id>: no invocation in cli-plain`. Перевірка: `nix build .#checks.x86_64-linux.cli-plain` проходить; тимчасово прибраний запис `invocations` дає `<id>: no invocation in cli-plain`; тимчасовий `printf '\e[31m'` у `cmd_version` валить check з назвою команди й режиму (обидві правки відкочено).
-- [ ] 4.2 `docs/design.md` §5 «Вивід», рядок «Перевірка»: назвати check `cli-plain`. Перевірка: `scripts/lint-docs` → ok.
-- [ ] 4.3 Закомітити: `test(cli-output-style): check that agents and pipes get no escape byte`.
+- [x] 4.1 Check `cli-plain` у `lib/checks.nix` (D8): заглушки, fixture-checkout, таблиця `invocations` на кожен id, три режими без `\e`, контроль `CLICOLOR_FORCE=1`, помилка `<id>: no invocation in cli-plain`. Перевірка: `nix build .#checks.x86_64-linux.cli-plain` проходить; тимчасово прибраний запис `invocations` дає `<id>: no invocation in cli-plain`; тимчасовий `printf '\e[31m'` у `cmd_version` валить check з назвою команди й режиму (обидві правки відкочено).
+  - `nix build .#checks.x86_64-linux.cli-plain` проходить; транскрипт виводу (тимчасово) показав статус, DRY, форму eval, `! warning`, `↑` і `\e` у контролі `CLICOLOR_FORCE=1`. Прибраний `history` → `history: no invocation in cli-plain`; `printf '\e[31m'` у `cmd_version` → `cli-plain: version (dangonix version) in pipe|--json|CLAUDECODE=1 on a TTY`; без `CLAUDECODE=1` під `script` check падає на кольорах (TTY справжній). Усі правки відкочено. Форму коду 3 (`the system is half-way · exit 3`, потім `recovery failed, finish by hand:`) записано в дельту й D5.
+- [x] 4.2 `docs/design.md` §5 «Вивід», рядок «Перевірка»: назвати check `cli-plain`. Перевірка: `scripts/lint-docs` → ok.
+  - `scripts/lint-docs` → ok.
+- [x] 4.3 Закомітити: `test(cli-output-style): check that agents and pipes get no escape byte`.
 
 ## 5. Інтеграція
 
