@@ -4,6 +4,9 @@
 пункт у proposal - видали рядок у тому ж коміті. Порядок не означає
 пріоритет.
 
+Кожна фіча живе тут і йде через специфікацію; `design.md` тримає лише загальні
+ідеї й принципи, які не стануть вимогою специфікації (рішення 2026-12-16).
+
 ## Знахідки судді c1q22
 
 Огляд діапазону `c1r2..HEAD` (c1q22; `git show campaign-I-archive:docs/progress.md`).
@@ -29,20 +32,27 @@
 - Ощадливий режим трафіку: на хотспоті iPhone не качає зайвого; `--metered-ok` на кожній команді, що качає, і exit 4 «лімітне з'єднання» (зараз прапорець розбирається, але ні на що не впливає).
 - Foundry-інстанси: кілька версій поруч; `dangonix foundry status`.
 - Відбиток пальця: `sudo`, polkit, lock screen; `dangonix fingerprint …`; клас «проста мутація» (lock, `--dry`, журнал, без y/N і відновлення) для `fingerprint add`, `net metered`, `backup now`.
-- Вартовий: `dangonix security`, політика безпеки в `dangonix check`, firewall, Docker rootless, sandbox агентів.
-- 1Password і SSH з Windows: ключі й токен `gh` в 1Password; `ssh kit@nixos` через Tailscale.
-- Foundry для гравців: `dangonix foundry share` через Tailscale Funnel.
+- Вартовий: `dangonix security`, політика безпеки в `dangonix check`, firewall, Docker rootless, sandbox агентів; рядок «щит» у `dangonix status` і іконка щита в барі з `dangonix --json security` (design §11).
+- 1Password і SSH з Windows: ключі й токен `gh` в 1Password; `ssh kit@nixos` через Tailscale; підпис комітів через `op-ssh-sign`, `gh` через Shell Plugins, Quick Access на вільній клавіші, Zen у `custom_allowed_browsers` (design §11).
+- Foundry для гравців: `dangonix foundry share` через Tailscale Funnel; запасний варіант - Cloudflare Tunnel з власним доменом (design §11).
 - Foundry і Docker на запит: без старту при boot; Docker rootless через socket activation.
 - Попередження про батарею: рівно одне, як роль теми.
 - Wallpaper Noctalia з репо.
 - Дрібниці: git identity в конфігу, Proton-GE, без Discord (Vesktop лишається), оптимізація store.
 - Відкат і прибирання: `dangonix rollback`, `dangonix clean` без шкоди Foundry.
 - Фінальні доки: README = мануал.
+- Автоматичний ощадливий трафік: research spike (що качає у фоні за годину idle), авто-позначення лімітними з'єднань зі шлюзом у `172.20.10.0/28` (хотспот iPhone), за потреби kill-switch через `apps-metered.slice` (design §8).
+- Zen і телеметрія: у Zen вимкнені prefetch, DNS prefetch і autoplay відео (`policies.json`), телеметрія вимкнена всюди, де є опція; діє постійно, не лише в saver (design §8).
+- Захист хоста: sysctl (`kptr_restrict`, `dmesg_restrict`, `unprivileged_bpf_disabled`, `bpf_jit_harden`), `security.sudo.execWheelOnly`, `systemd-boot.editor = false`, Wi-Fi MAC `stable`, Bluetooth `powerOnBoot = false` (design §11).
+- Вигляд для Claude і Zen: беруть режим і тему з `dangonix.look`, як Ghostty і Zed (vision, ціль 7); зараз тема Claude Desktop фіксована; тема Claude Code теж іде за системою (розмова 2026-10-16).
+- Noctalia plugins і EasyEffects presets задекларовані в конфігу, а не ручним кроком (design §15).
 - Сирі команди лише через `dangonix`: deny для агентів генерується з поля `wraps` таблиці команд (managed settings, design §11 «Агенти»); fish-функції `nixos-rebuild` і `home-manager` підказують `dangonix switch`.
 
 ## Інфраструктура
 
-- Закрити порти: Steam Remote Play і LAN transfers (`hosts/nixos/workloads.nix`), Foundry 30000 (`hosts/nixos/foundryvtt.nix`) відкриті на кожній мережі; рішення 2026-10-17 — закрити (Foundry лише через Tailscale). Малий фікс, не чекає на «Вартового».
+- Закрити порти: Steam Remote Play і LAN transfers (`hosts/nixos/workloads.nix`), Foundry 30000 (`hosts/nixos/foundryvtt.nix`) відкриті на кожній мережі; рішення 2026-10-17 — закрити (Foundry лише через Tailscale), підтверджене 2026-12-16. Малий фікс, не чекає на «Вартового».
+- Скоротити `design.md` до загальних ідей і принципів: фічі звідти вже в цьому беклозі (рішення 2026-12-16).
+- Hyprland: вирішити, чи лишати `github:hyprwm/Hyprland` (master) з held-списком у `dangonix update`, чи пінити релізні теги (згадка про рішення 2026-10-22, джерело не знайдено).
 - Прибрати мертвий `hosts/nixos/sddm/cancel-fingerprint-auth.patch`: greeter лише з паролем (PR #17), скасування fingerprint-входу більше не потрібне.
 - «Два greeter'и підряд» після входу: не діагностовано (`journalctl -u display-manager -b`); взяти, лише якщо досі буває.
 - Зміна `theme-parity`: послаблення `experimental` (warning замість помилки для відсутньої ролі, пропуск перевірки 3 на других провайдерів) — лишити чи прибрати; брати, коли з'явиться нова experimental-тема (рішення GM 2026-12-08: статус лишається, Caelestia — stable). Поглинає другий пункт «Знахідок судді c1q22».
@@ -90,13 +100,10 @@
 
 З design §14; не беремо, доки не з'явиться причина.
 
-- `dangonix.textSize` (одна опція для shell, GTK і терміналу), до першої власної Quickshell-теми.
+- `dangonix.textSize` (одна опція для shell, GTK і терміналу) і Qt QML agent skill (TheQtCompanyRnD/agent-skills), до першої власної Quickshell-теми.
 - `dangonix display`: zoom і scale з CLI (поки лише бінди).
 - OCR, color picker, запис екрану.
 - Agent hotkey, tmux layouts, worktree helpers, timed passwordless sudo.
 - Calculator/emoji hotkeys, LocalSend, Wi-Fi QR, web apps, reminders, screensaver.
 - Генератор теми зі скріншота й інтерв'ю (vision, «Довгострокова ідея»).
-
-## Потім
-
-- Збереження даних і шифрування (колишня кампанія III), продумати окремо; порядок важливий: restic на зовнішній HDD → перевірене відновлення → перевстановлення з LUKS (disko) → Plymouth → Secure Boot (lanzaboote) → TPM2+PIN → друга копія в хмарі.
+- Збереження даних і шифрування (колишня кампанія III), відкладено 2026-12-16; порядок важливий: restic на зовнішній HDD → перевірене відновлення → перевстановлення з LUKS (disko) → Plymouth → Secure Boot (lanzaboote) → TPM2+PIN → друга копія в хмарі; знімки `/home` (розмова 2026-10-16).

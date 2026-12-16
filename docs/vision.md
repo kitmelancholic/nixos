@@ -5,7 +5,7 @@
 ## Що це
 Мій особистий конфіг NixOS + Home Manager для одного ноутбука (ThinkPad, хост `nixos`, юзер `kit`). Репозиторій: `github.com/kitmelancholic/nixos`, checkout у `~/nixos`. Раніше називався kitOS.
 
-Desktop - Hyprland, поверх нього змінна тема: зараз **Noctalia** (stable) і **Caelestia** (experimental). Керування системою - одна CLI **`dangonix`**.
+Desktop - Hyprland, поверх нього змінна тема: зараз **Noctalia** (stable) і **Caelestia** (stable). Керування системою - одна CLI **`dangonix`**.
 
 ## Цілі, по пріоритетності
 1. **Стабільність** - нічого не оновлюється і не активується без перевірки.
