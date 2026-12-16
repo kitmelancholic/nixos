@@ -37,7 +37,7 @@ themes/
   contract.nix          dangonix.theme.* і dangonix.roles.* options + assertions
   common/               спільні провайдери (polkit agent, low-battery notifier)
   noctalia/             family 1, stable
-  caelestia/            family 2, experimental
+  caelestia/            family 2, stable
 tests/binds/<id>.json   frozen fixture біндів
 tests/dangonix-vm/      fixture-flake і VM-тест транзакцій
 scripts/closure-diff    oracle: порівнює drvPath, тільки eval
